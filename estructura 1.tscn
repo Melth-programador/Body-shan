@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://ch8mlm3v5wx88"]
+
+[ext_resource type="Texture2D" uid="uid://cvhb2tj588ug8" path="res://textura de sapato.jpg" id="1_5xyi4"]
+[ext_resource type="Texture2D" uid="uid://dgddxhuh1mjmx" path="res://escalera(textura)1.jpg" id="2_jftoa"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gyc6d"]
+size = Vector3(3.7199402, 2.870575, 0.24072266)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g7b7a"]
+albedo_texture = ExtResource("1_5xyi4")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gyc6d"]
+albedo_texture = ExtResource("2_jftoa")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6qx4q"]
+albedo_texture = ExtResource("1_5xyi4")
+
+[node name="Node3D" type="Node3D" unique_id=1569021298]
+
+[node name="RigidBody3D" type="RigidBody3D" parent="." unique_id=1505993047]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RigidBody3D" unique_id=1730941703]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8627486, 1.4463043, -0.37963867)
+shape = SubResource("BoxShape3D_gyc6d")
+
+[node name="CSGBox3D" type="CSGBox3D" parent="RigidBody3D" unique_id=1129488521]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8666162, 0.94768715, -0.3869629)
+size = Vector3(3.7250977, 1.8793793, 0.22607422)
+material = SubResource("StandardMaterial3D_g7b7a")
+
+[node name="CSGBox3D2" type="CSGBox3D" parent="RigidBody3D/CSGBox3D" unique_id=26956954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0012381077, 1.0368352, 0.0041503906)
+size = Vector3(3.7251282, 0.21533203, 0.234375)
+material = SubResource("StandardMaterial3D_gyc6d")
+
+[node name="CSGBox3D3" type="CSGBox3D" parent="RigidBody3D/CSGBox3D/CSGBox3D2" unique_id=273465701]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0007092953, 0.50463223, -0.0016881824)
+size = Vector3(3.7259312, 0.79870605, 0.23486328)
+material = SubResource("StandardMaterial3D_6qx4q")
