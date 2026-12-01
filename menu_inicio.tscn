@@ -1,7 +1,7 @@
 [gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://menu_inicio.gd" id="1_menu"]
-[ext_resource type="Texture2D" path="res://pasto.jpg" id="2_fondo"]
+[ext_resource type="Texture2D" uid="uid://cv64ga6uoorj7" path="res://menú .jpg" id="2_fondo"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_normal"]
 content_margin_left = 24.0

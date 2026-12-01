@@ -18,6 +18,8 @@ albedo_texture = ExtResource("1_5xyi4")
 [node name="Node3D" type="Node3D" unique_id=1569021298]
 
 [node name="RigidBody3D" type="RigidBody3D" parent="." unique_id=1505993047]
+freeze = true
+freeze_mode = 1
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RigidBody3D" unique_id=1730941703]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8627486, 1.4463043, -0.37963867)
