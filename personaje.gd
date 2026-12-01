@@ -525,9 +525,17 @@ func _set_crouching(crouching: bool) -> void:
 			_animation_player.speed_scale = 1.0
 			_animation_player.play(CROUCH_ANIMATION)
 		else:
-			# Al levantarse se vuelve al primer fotograma de la animación de
-			# caminar, que es la pose de pie. _update_animation() se encarga
-			# de reanudarla si el jugador está andando.
+			# Al levantarse hay que restaurar primero la pose base. Algunas
+			# pistas de la animación de agacharse (por ejemplo la rotación del
+			# pecho) no existen en la de caminar, y sin este RESET se quedarían
+			# con la pose agachada.
+			if _animation_player.has_animation("RESET"):
+				_animation_player.play("RESET")
+				_animation_player.seek(0.0, true)
+
+			# Después se coloca el primer fotograma de la animación de caminar,
+			# que es la pose de pie. _update_animation() la reanudará si el
+			# jugador está andando.
 			if _animation_player.has_animation(WALK_ANIMATION):
 				_animation_player.play(WALK_ANIMATION)
 				_animation_player.seek(0.0, true)
