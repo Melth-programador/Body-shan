@@ -123,6 +123,10 @@ signal health_changed(current_health: int, max_health: int)
 ## final que tiene en el AnimationPlayer).
 const WALK_ANIMATION := "caminar "
 
+## Nombre exacto de la animación de agacharse del modelo. En el AnimationPlayer
+## la biblioteca la guarda con la clave "agacharse1".
+const CROUCH_ANIMATION := "agacharse1"
+
 
 # -----------------------------------------------------------------------------
 # VARIABLES INTERNAS (no visibles en el Inspector)
@@ -178,6 +182,10 @@ var _crouch_shape_y: float = 0.0
 ## depender de la ruta exacta del nodo.
 var _animation_player: AnimationPlayer = null
 
+## Indica si el modelo trae la animación de agacharse. Si no la trae, se usa
+## el aplastado vertical del modelo como respaldo.
+var _has_crouch_animation: bool = false
+
 
 # -----------------------------------------------------------------------------
 # MÉTODOS DEL CICLO DE VIDA
@@ -210,6 +218,16 @@ func _ready() -> void:
 		var walk := _animation_player.get_animation(WALK_ANIMATION)
 		if walk:
 			walk.loop_mode = Animation.LOOP_LINEAR
+
+	# La animación de agacharse es una transición: se reproduce una sola vez
+	# y se queda en la última pose mientras se mantiene Ctrl o el botón.
+	_has_crouch_animation = (
+		_animation_player != null
+		and _animation_player.has_animation(CROUCH_ANIMATION))
+	if _has_crouch_animation:
+		var crouch := _animation_player.get_animation(CROUCH_ANIMATION)
+		if crouch:
+			crouch.loop_mode = Animation.LOOP_NONE
 
 	# Se localizan la cápsula de colisión y el modelo visual para poder
 	# agacharse sin depender de rutas profundas del árbol.
@@ -491,8 +509,8 @@ func _physics_process(delta: float) -> void:
 
 
 ## Cambia entre agachado y de pie. Ajusta la altura de la cápsula de colisión
-## y comprime verticalmente el modelo para que el cambio se note, ya que
-## todavía no existe una animación específica de agacharse.
+## y reproduce la animación de agacharse si el modelo la trae. Si no existe,
+## comprime verticalmente el modelo como respaldo.
 func _set_crouching(crouching: bool) -> void:
 	_is_crouching = crouching
 
@@ -500,7 +518,23 @@ func _set_crouching(crouching: bool) -> void:
 		_capsule.height = crouch_height if crouching else _stand_height
 		_collision_shape.position.y = _crouch_shape_y if crouching else _stand_shape_y
 
-	if _model and _stand_height > 0.0:
+	if _has_crouch_animation and _animation_player:
+		if crouching:
+			# La animación es de una sola vez: al terminar se queda en la
+			# última pose, que es la de agachado.
+			_animation_player.speed_scale = 1.0
+			_animation_player.play(CROUCH_ANIMATION)
+		else:
+			# Al levantarse se vuelve al primer fotograma de la animación de
+			# caminar, que es la pose de pie. _update_animation() se encarga
+			# de reanudarla si el jugador está andando.
+			if _animation_player.has_animation(WALK_ANIMATION):
+				_animation_player.play(WALK_ANIMATION)
+				_animation_player.seek(0.0, true)
+				_animation_player.pause()
+			else:
+				_animation_player.stop()
+	elif _model and _stand_height > 0.0:
 		# Se usa la proporción entre la altura agachada y la altura de pie.
 		# Así el modelo queda aplastado de forma coherente con la cápsula.
 		_model.scale.y = crouch_height / _stand_height if crouching else 1.0
@@ -551,10 +585,17 @@ func _perform_wall_jump() -> void:
 	rotation.y = atan2(-wall_normal.x, -wall_normal.z)
 
 
-## Reproduce la animación de caminar mientras el jugador se desplaza por el
-## suelo, la pausa al quedarse quieto y ajusta su velocidad a la del jugador.
+## Reproduce la animación de agacharse mientras el jugador está agachado, o la
+## de caminar mientras se desplaza por el suelo. La pausa al quedarse quieto y
+## ajusta su velocidad a la del jugador.
 func _update_animation() -> void:
 	if _animation_player == null:
+		return
+
+	# Mientras está agachado, la animación de agacharse tiene prioridad. Se
+	# inicia en _set_crouching() y no se reinicia aquí: al terminar debe
+	# quedarse quieta en su última pose.
+	if _is_crouching and _has_crouch_animation:
 		return
 
 	# Velocidad horizontal real (sin contar la caída/salto).
