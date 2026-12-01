@@ -40,9 +40,9 @@ extends Control
 # -----------------------------------------------------------------------------
 
 @onready var _fade: ColorRect = $Fade
-@onready var _boton_jugar: Button = $Centro/Contenido/BotonJugar
-@onready var _boton_cinematica: Button = $Centro/Contenido/BotonCinematica
-@onready var _boton_comic: Button = $Centro/Contenido/BotonComic
+@onready var _boton_jugar: Button = $BotonJugar
+@onready var _boton_cinematica: Button = $BotonCinematica
+@onready var _boton_comic: Button = $BotonComic
 
 
 # -----------------------------------------------------------------------------
