@@ -1,0 +1,128 @@
+[gd_scene format=3 uid="uid://cooxs50ekyryb"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_g7b7a"]
+size = Vector3(0.76604843, 0.023803711, 0.060546875)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6qx4q"]
+size = Vector3(0.21520996, 0.034179688, 0.06976318)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hqkgv"]
+size = Vector3(0.022583008, 0.012023926, 0.09387207)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xrv66"]
+size = Vector3(0.7585449, 0.043792725, 0.002319336)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_g7b7a"]
+top_radius = 0.016113281
+bottom_radius = 0.016113281
+height = 0.08477783
+
+[sub_resource type="BoxMesh" id="BoxMesh_bpo87"]
+size = Vector3(0.017730713, 0.063287735, 0.027770996)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wao0y"]
+size = Vector3(0.054748535, 0.053710938, 0.042053223)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jm7pk"]
+size = Vector3(0.064525604, 0.00970459, 0.06964111)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3vqlf"]
+size = Vector3(0.116760254, 0.040161133, 0.071884155)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ki416"]
+size = Vector3(0.084243774, 0.0063476563, 0.016601563)
+
+[sub_resource type="BoxMesh" id="BoxMesh_j82wg"]
+size = Vector3(0.026168823, 0.008178711, 0.005493164)
+
+[sub_resource type="PrismMesh" id="PrismMesh_g7b7a"]
+
+[node name="Node3D" type="Node3D" unique_id=2071678568]
+
+[node name="parte de arriba del cuerpo_1" type="MeshInstance3D" parent="." unique_id=1995510922]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14608943, 0.65826637, -0.001953125)
+mesh = SubResource("BoxMesh_g7b7a")
+
+[node name="parte de abajo del cuerpo_2" type="MeshInstance3D" parent="parte de arriba del cuerpo_1" unique_id=1188705047]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0010743439, -0.030765057, 0)
+mesh = SubResource("BoxMesh_g7b7a")
+
+[node name="pared de cuerpo1_2" type="MeshInstance3D" parent="parte de arriba del cuerpo_1" unique_id=1789076249]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27516007, -0.00991118, -0.00018996745)
+mesh = SubResource("BoxMesh_6qx4q")
+
+[node name="pared de cuerpo2_2" type="MeshInstance3D" parent="parte de arriba del cuerpo_1" unique_id=1488299045]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27088758, -0.0035635233, -0.00018996745)
+mesh = SubResource("BoxMesh_6qx4q")
+
+[node name="casquete" type="MeshInstance3D" parent="parte de arriba del cuerpo_1" unique_id=754751493]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15056989, -0.013972163, -0.031258762)
+mesh = SubResource("BoxMesh_hqkgv")
+
+[node name="pared lateral" type="MeshInstance3D" parent="parte de arriba del cuerpo_1" unique_id=1711066269]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.003893733, -0.01751113, 0.02562359)
+mesh = SubResource("BoxMesh_xrv66")
+
+[node name="rodillo del casquete" type="MeshInstance3D" parent="parte de arriba del cuerpo_1" unique_id=1513189023]
+transform = Transform3D(1, 0, 0, 0, 0.00026662747, 0.99999994, 0, -0.99999994, 0.00026662747, 0.15287322, -0.015138328, -0.09579341)
+mesh = SubResource("CylinderMesh_g7b7a")
+
+[node name="martillo de freno" type="MeshInstance3D" parent="parte de arriba del cuerpo_1" unique_id=1880881380]
+transform = Transform3D(0.79248124, -0.60989624, 0, 0.60989624, 0.79248124, 0, 0, 0, 1, -0.1619511, -0.014576018, -0.044706717)
+mesh = SubResource("BoxMesh_bpo87")
+
+[node name="cargador" type="MeshInstance3D" parent="parte de arriba del cuerpo_1" unique_id=1900338668]
+transform = Transform3D(0.9880083, 0.15440075, 0, -0.15440075, 0.9880083, 0, 0, 0, 1, 0.27546853, -0.066070855, 0.003932953)
+mesh = SubResource("BoxMesh_wao0y")
+
+[node name="MeshInstance3D9" type="MeshInstance3D" parent="parte de arriba del cuerpo_1/cargador" unique_id=1194516282]
+transform = Transform3D(0.9496907, 0.31318974, 0, -0.31318974, 0.9496907, 0, 0, 0, 1, -0.0075436234, -0.039476454, 0)
+mesh = SubResource("BoxMesh_wao0y")
+
+[node name="MeshInstance3D10" type="MeshInstance3D" parent="parte de arriba del cuerpo_1/cargador" unique_id=220523089]
+transform = Transform3D(0.72720456, 0.6864209, 0, -0.6864209, 0.72720456, 0, 0, 0, 1, -0.029648304, -0.07076228, 0)
+mesh = SubResource("BoxMesh_wao0y")
+
+[node name="agarre de cargador" type="MeshInstance3D" parent="parte de arriba del cuerpo_1" unique_id=1919495243]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27926445, -0.0429942, 0.00289917)
+mesh = SubResource("BoxMesh_jm7pk")
+
+[node name="culata" type="MeshInstance3D" parent="parte de arriba del cuerpo_1" unique_id=591391721]
+transform = Transform3D(0.76457477, -0.64453506, 0, 0.64453506, 0.76457477, 0, 0, 0, 1, -0.4128527, -0.04555708, -0.0015487671)
+mesh = SubResource("BoxMesh_3vqlf")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="parte de arriba del cuerpo_1/culata" unique_id=184663970]
+transform = Transform3D(0.71011513, 0.7040855, 0, -0.7040855, 0.71011513, 0, 0, 0, 1, -0.063184634, 0.033266187, 0)
+mesh = SubResource("BoxMesh_3vqlf")
+
+[node name="MeshInstance3D6" type="MeshInstance3D" parent="parte de arriba del cuerpo_1/culata" unique_id=537961675]
+transform = Transform3D(0.77479595, 0.63221157, 0, -0.63221157, 0.77479595, 0, 0, 0, 1, -0.077686176, 0.01606381, 0)
+mesh = SubResource("BoxMesh_3vqlf")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="parte de arriba del cuerpo_1/culata" unique_id=1606761080]
+transform = Transform3D(0.9897649, -0.14270672, 0, 0.14270672, 0.9897649, 0, 0, 0, 1, 0.004842326, -0.020634115, 0)
+mesh = SubResource("BoxMesh_3vqlf")
+
+[node name="MeshInstance3D5" type="MeshInstance3D" parent="parte de arriba del cuerpo_1/culata" unique_id=266893157]
+transform = Transform3D(0.8482279, 0.5296312, 0, -0.5296312, 0.8482279, 0, 0, 0, 1, -0.08832736, 0.000520885, 0)
+mesh = SubResource("BoxMesh_3vqlf")
+
+[node name="pared de gatillo" type="MeshInstance3D" parent="parte de arriba del cuerpo_1" unique_id=524247187]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35892487, -0.07710111, -0.010462344)
+mesh = SubResource("BoxMesh_ki416")
+
+[node name="pared de gatillo 2" type="MeshInstance3D" parent="parte de arriba del cuerpo_1/pared de gatillo" unique_id=1965551548]
+transform = Transform3D(0.81855285, -0.5744312, 0, 0.5744312, 0.81855285, 0, 0, 0, 1, 0.07420629, 0.023892105, 0)
+mesh = SubResource("BoxMesh_ki416")
+
+[node name="gatillo1" type="MeshInstance3D" parent="parte de arriba del cuerpo_1/pared de gatillo" unique_id=1075229138]
+transform = Transform3D(0.55217516, 0.83372813, 0, -0.83372813, 0.55217516, 0, 0, 0, 1, 0.0052737147, 0.03166765, -0.0032348633)
+mesh = SubResource("BoxMesh_j82wg")
+
+[node name="gatillo2" type="MeshInstance3D" parent="parte de arriba del cuerpo_1/pared de gatillo" unique_id=1270791681]
+transform = Transform3D(0.9847595, 0.17392159, 0, -0.17392159, 0.9847595, 0, 0, 0, 1, 0.0197846, 0.020651758, -0.0032348633)
+mesh = SubResource("BoxMesh_j82wg")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="parte de arriba del cuerpo_1" unique_id=29062943]
+transform = Transform3D(-0.0012603573, 0.06098698, 0, -0.06098698, -0.0012603573, 0, 0, 0, 0.061, 0.4042701, -0.014883697, 0)
+mesh = SubResource("PrismMesh_g7b7a")
