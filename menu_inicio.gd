@@ -44,7 +44,10 @@ extends Control
 @export var amplitud_temblor: float = 8.0
 
 ## Velocidad del temblor. Valores altos hacen el temblor más rápido.
-@export var velocidad_temblor: float = 42.0
+@export var velocidad_temblor: float = 12.0
+
+## Multiplicador de tamaño que alcanza el botón al centrarse.
+@export var escala_centrado: float = 1.15
 
 
 # -----------------------------------------------------------------------------
@@ -106,6 +109,9 @@ func _ready() -> void:
 	# pulsación lo centra y lo hace temblar; la segunda lo ejecuta.
 	for boton in _botones:
 		_posiciones_originales[boton] = boton.position
+		# El escalado debe crecer desde el centro del botón, no desde su
+		# esquina superior izquierda.
+		boton.pivot_offset = boton.size * 0.5
 		boton.pressed.connect(_on_boton_presionado.bind(boton))
 
 	# El temblor se calcula en _process() solo mientras hace falta.
@@ -156,20 +162,25 @@ func _on_boton_presionado(boton: Button) -> void:
 func _armar_boton(boton: Button) -> void:
 	_detener_animaciones()
 
-	# Si había otro botón armado, vuelve de inmediato a su posición original.
+	# Si había otro botón armado, vuelve de inmediato a su posición y tamaño
+	# originales.
 	for otro in _botones:
 		if otro != boton:
 			otro.position = _posiciones_originales[otro]
+			otro.scale = Vector2.ONE
 
 	_boton_armado = boton
 	_centro_armado = _calcular_centro(boton)
 	_temblando = false
 	_tiempo_temblor = 0.0
 
-	_tween_centrado = create_tween()
+	# El botón se mueve al centro mientras crece desde su propio centro.
+	_tween_centrado = create_tween().set_parallel(true)
 	_tween_centrado.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tween_centrado.tween_property(boton, "position", _centro_armado,
 		duracion_centrado)
+	_tween_centrado.tween_property(boton, "scale",
+		Vector2.ONE * escala_centrado, duracion_centrado)
 	_tween_centrado.finished.connect(_empezar_temblor)
 	set_process(true)
 
@@ -178,6 +189,7 @@ func _armar_boton(boton: Button) -> void:
 func _ejecutar_boton(boton: Button) -> void:
 	_detener_animaciones()
 	boton.position = _centro_armado
+	boton.scale = Vector2.ONE * escala_centrado
 	_boton_armado = null
 
 	var escena := str(_escenas.get(boton, ""))
@@ -208,6 +220,7 @@ func _restaurar_posiciones() -> void:
 	_boton_armado = null
 	for boton in _botones:
 		boton.position = _posiciones_originales[boton]
+		boton.scale = Vector2.ONE
 
 
 # -----------------------------------------------------------------------------
