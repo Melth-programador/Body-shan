@@ -47,7 +47,7 @@ extends Control
 @export var velocidad_temblor: float = 12.0
 
 ## Multiplicador de tamaño que alcanza el botón al centrarse.
-@export var escala_centrado: float = 1.15
+@export var escala_centrado: float = 1.8
 
 
 # -----------------------------------------------------------------------------
