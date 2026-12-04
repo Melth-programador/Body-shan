@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://cn00g8ptmfcyf"]
+
+[ext_resource type="Texture2D" uid="uid://dgddxhuh1mjmx" path="res://escalera(textura)1.jpg" id="1_unywn"]
+[ext_resource type="Texture2D" uid="uid://cjoay5ajcu7pq" path="res://ropa a Rugada.jpg" id="2_k2273"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0h304"]
+albedo_texture = ExtResource("1_unywn")
+
+[sub_resource type="BoxMesh" id="BoxMesh_g7b7a"]
+material = SubResource("StandardMaterial3D_0h304")
+size = Vector3(0.021972656, 0.015136719, 0.28674316)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7ph8q"]
+albedo_texture = ExtResource("2_k2273")
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_g7b7a"]
+material = SubResource("StandardMaterial3D_7ph8q")
+top_radius = 0.019042969
+bottom_radius = 0.019042969
+height = 0.051719666
+
+[node name="Node3D" type="Node3D" unique_id=1235836553]
+
+[node name="cañon" type="MeshInstance3D" parent="." unique_id=841998192]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.781999e-05, 0.49243164, -0.085342385)
+mesh = SubResource("BoxMesh_g7b7a")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="cañon" unique_id=1733922127]
+transform = Transform3D(1, 0, 0, 0, -0.0016508532, -0.9999986, 0, 0.9999986, -0.0016508532, 8.781999e-05, 0.00060486794, 0.028915524)
+mesh = SubResource("CylinderMesh_g7b7a")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="cañon" unique_id=1131293017]
+transform = Transform3D(1, 0, 0, 0, -0.0016508532, -0.9999986, 0, 0.9999986, -0.0016508532, 8.781999e-05, 0.00055754185, 0.095980905)
+mesh = SubResource("CylinderMesh_g7b7a")
+
+[node name="MeshInstance3D6" type="MeshInstance3D" parent="cañon" unique_id=1189967909]
+transform = Transform3D(1, 0, 0, 0, -0.0016508532, -0.9999986, 0, 0.9999986, -0.0016508532, 8.781999e-05, 0.00055754185, 0.11760699)
+mesh = SubResource("CylinderMesh_g7b7a")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="cañon" unique_id=209090601]
+transform = Transform3D(1, 0, 0, 0, -0.0016508532, -0.9999986, 0, 0.9999986, -0.0016508532, 8.781999e-05, 0.00055754185, -0.039050885)
+mesh = SubResource("CylinderMesh_g7b7a")
+
+[node name="MeshInstance3D5" type="MeshInstance3D" parent="cañon" unique_id=1149532830]
+transform = Transform3D(1, 0, 0, 0, -0.0016508532, -0.9999986, 0, 0.9999986, -0.0016508532, 8.781999e-05, 0.00055754185, -0.106092624)
+mesh = SubResource("CylinderMesh_g7b7a")
