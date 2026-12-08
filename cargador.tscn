@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://ddit5qvf8ukkb"]
+
+[ext_resource type="Texture2D" uid="uid://cjoay5ajcu7pq" path="res://ropa a Rugada.jpg" id="1_awcvm"]
+[ext_resource type="PackedScene" uid="uid://bh64l10qaeftn" path="res://bala(MgF3 .tscn" id="2_mteog"]
+[ext_resource type="Texture2D" uid="uid://dgddxhuh1mjmx" path="res://escalera(textura)1.jpg" id="3_mteog"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nbkk4"]
+albedo_texture = ExtResource("1_awcvm")
+
+[sub_resource type="BoxMesh" id="BoxMesh_wukg2"]
+material = SubResource("StandardMaterial3D_nbkk4")
+size = Vector3(0.09133911, 0.10498047, 0.074905396)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gyc6d"]
+albedo_texture = ExtResource("3_mteog")
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_g7b7a"]
+material = SubResource("StandardMaterial3D_gyc6d")
+radius = 0.0063476563
+height = 0.045135498
+
+[node name="Node3D" type="Node3D" unique_id=140674713]
+
+[node name="cargador" type="MeshInstance3D" parent="." unique_id=2074639404]
+transform = Transform3D(0.9998747, 0.015829641, 0, -0.015829641, 0.9998747, 0, 0, 0, 1, 0.29335573, 0.4133316, 0.02035904)
+mesh = SubResource("BoxMesh_wukg2")
+
+[node name="MeshInstance3D9" type="MeshInstance3D" parent="cargador" unique_id=84716092]
+transform = Transform3D(0.9496907, 0.31318974, 0, -0.31318974, 0.9496907, 0, 0, 0, 1, -0.014843047, -0.08852175, 0)
+mesh = SubResource("BoxMesh_wukg2")
+
+[node name="MeshInstance3D10" type="MeshInstance3D" parent="cargador" unique_id=1516613845]
+transform = Transform3D(0.727204, 0.6864209, 0, -0.6864209, 0.727204, 0, 0, 0, 1, -0.061945826, -0.1517824, 0)
+mesh = SubResource("BoxMesh_wukg2")
+
+[node name="bala" parent="." unique_id=1110409992 instance=ExtResource("2_mteog")]
+transform = Transform3D(0.37998962, -0.0028428212, 0, 0.0028428212, 0.37998962, 0, 0, 0, 0.38, 0.2899679, 0.18336275, 0.020850524)
+
+[node name="bala" parent="bala" unique_id=87889796 instance=ExtResource("2_mteog")]
+transform = Transform3D(1.0000001, 3.259629e-09, 0, -3.259629e-09, 1.0000001, 0, 0, 0, 1, 0, 2.9802322e-08, -0.056356374)
+
+[node name="bala2" parent="bala" unique_id=173356826 instance=ExtResource("2_mteog")]
+transform = Transform3D(1.0000001, 3.259629e-09, 0, -3.259629e-09, 1.0000001, 0, 0, 0, 1, 0, 2.9802322e-08, 0.058201432)
+
+[node name="soporte" type="MeshInstance3D" parent="." unique_id=1132503997]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33251578, 0.48191994, -0.009318944)
+mesh = SubResource("CapsuleMesh_g7b7a")
+
+[node name="soporte bajo" type="MeshInstance3D" parent="soporte" unique_id=1575566992]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0774228, 0, 0)
+mesh = SubResource("CapsuleMesh_g7b7a")
+
+[node name="soporte2" type="MeshInstance3D" parent="." unique_id=435487868]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33251578, 0.48191994, 0.051341314)
+mesh = SubResource("CapsuleMesh_g7b7a")
+
+[node name="soporte bajo" type="MeshInstance3D" parent="soporte2" unique_id=2096339892]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0774228, 0, 0)
+mesh = SubResource("CapsuleMesh_g7b7a")

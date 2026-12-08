@@ -1,0 +1,57 @@
+[gd_scene format=3 uid="uid://bh64l10qaeftn"]
+
+[ext_resource type="Texture2D" uid="uid://cjoay5ajcu7pq" path="res://ropa a Rugada.jpg" id="1_anfoj"]
+[ext_resource type="Texture2D" uid="uid://dgddxhuh1mjmx" path="res://escalera(textura)1.jpg" id="2_dpudp"]
+[ext_resource type="Texture2D" uid="uid://cvhb2tj588ug8" path="res://textura de sapato.jpg" id="3_udu6n"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cwacu"]
+albedo_texture = ExtResource("1_anfoj")
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_g7b7a"]
+material = SubResource("StandardMaterial3D_cwacu")
+radius = 0.024902344
+height = 0.12258911
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c5rgt"]
+albedo_texture = ExtResource("2_dpudp")
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_g7b7a"]
+material = SubResource("StandardMaterial3D_c5rgt")
+top_radius = 0.02734375
+bottom_radius = 0.02734375
+height = 0.022521973
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8ufjt"]
+albedo_texture = ExtResource("2_dpudp")
+
+[sub_resource type="TorusMesh" id="TorusMesh_g7b7a"]
+material = SubResource("StandardMaterial3D_8ufjt")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_anfoj"]
+albedo_texture = ExtResource("3_udu6n")
+
+[sub_resource type="PrismMesh" id="PrismMesh_g7b7a"]
+material = SubResource("StandardMaterial3D_anfoj")
+
+[node name="Node3D" type="Node3D" unique_id=1110409992]
+transform = Transform3D(0.3799894, -0.0028428347, 0, 0.0028428347, 0.3799894, 0, 0, 0, 0.38, 0, 0.57266873, 0)
+
+[node name="cuerpo de bala" type="MeshInstance3D" parent="." unique_id=493103562]
+transform = Transform3D(-0.004058469, 0.99998194, -0.0054202206, 0.9999967, 0.0040587494, 4.0550563e-05, 6.2549254e-05, -0.0054200515, -0.9999853, 0.009665096, 0.73775005, 0)
+mesh = SubResource("CapsuleMesh_g7b7a")
+
+[node name="parte trasera(base de pólvora)" type="MeshInstance3D" parent="cuerpo de bala" unique_id=1063435309]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00021845102, -0.041614857, -0.0011421889)
+mesh = SubResource("CylinderMesh_g7b7a")
+
+[node name="placa de presion" type="MeshInstance3D" parent="cuerpo de bala/parte trasera(base de pólvora)" unique_id=1582799442]
+transform = Transform3D(0.028, 0, 0, 0, 0.028, 0, 0, 0, 0.028, 0.00015640259, -0.01355058, 0)
+mesh = SubResource("TorusMesh_g7b7a")
+
+[node name="punta de bala" type="MeshInstance3D" parent="cuerpo de bala" unique_id=1313730446]
+transform = Transform3D(0.043, 0, 0, 0, 0.043, 0, 0, 0, 0.043, 0.0022631884, 0.06516138, -0.00030117482)
+mesh = SubResource("PrismMesh_g7b7a")
+
+[node name="agarrador de balas" type="MeshInstance3D" parent="cuerpo de bala/punta de bala" unique_id=1215064111]
+transform = Transform3D(0.688, 0, 0, 0, 0.688, 0, 0, 0, 0.688, -0.027151108, -0.5579169, -0.020512547)
+mesh = SubResource("TorusMesh_g7b7a")
