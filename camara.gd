@@ -93,6 +93,9 @@ extends Camera3D
 ## (una por capa de colisión) y guarda la selección como máscara de bits.
 @export_flags_3d_physics var collision_mask: int = 1
 
+## Distancia máxima (m) del rayo que calcula el punto al que apunta la mira.
+@export var aim_distance: float = 200.0
+
 
 # -----------------------------------------------------------------------------
 # VARIABLES INTERNAS (no visibles en el Inspector)
@@ -314,6 +317,25 @@ func _process(delta: float) -> void:
 	# El segundo argumento (Vector3.UP) indica qué dirección se considera
 	# "arriba" para calcular la inclinación de la cámara.
 	look_at(pivot, Vector3.UP)
+
+
+## Devuelve el punto del mundo al que apunta el centro de la pantalla (la
+## mira). Lanza un rayo desde la cámara en su dirección de vista y devuelve el
+## primer impacto; si no golpea nada, devuelve un punto lejano en esa dirección.
+func get_aim_point() -> Vector3:
+	var origen := global_position
+	var direccion := -global_transform.basis.z
+	var destino := origen + direccion * aim_distance
+
+	var espacio := get_world_3d().direct_space_state
+	var consulta := PhysicsRayQueryParameters3D.create(
+		origen, destino, collision_mask, [_target_rid])
+	var impacto := espacio.intersect_ray(consulta)
+
+	if impacto.is_empty():
+		return destino
+
+	return impacto.get("position")
 
 
 ## _orbit_offset() devuelve el vector unitario que va del punto de órbita a la

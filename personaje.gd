@@ -432,21 +432,33 @@ func _intentar_disparar() -> void:
 	if camara == null:
 		return
 
-	# Dirección horizontal hacia donde mira la cámara. Se descarta la
-	# inclinación vertical para que la bala vaya recta hacia los enemigos.
-	var direccion := -camara.global_transform.basis.z
-	direccion.y = 0.0
+	# Punto al que apunta la mira: rayo desde la cámara por el centro de la
+	# pantalla. Así la bala viaja hacia donde se apunta de verdad, no solo
+	# hacia delante en horizontal.
+	var punto_mira: Vector3
+	if camara.has_method("get_aim_point"):
+		punto_mira = camara.call("get_aim_point")
+	else:
+		punto_mira = camara.global_position - camara.global_transform.basis.z * 100.0
+
+	# La bala nace en la punta del arma. Si el arma no existe, se usa el pecho.
+	var punta := get_node_or_null("ArmaMano/Punta") as Node3D
+	var origen: Vector3
+	if punta:
+		origen = punta.global_position
+	else:
+		origen = global_position + Vector3(0, 1.0, 0)
+
+	var direccion := punto_mira - origen
 	if direccion.length_squared() < 0.0001:
 		return
 	direccion = direccion.normalized()
 
-	# El personaje gira hacia el punto de mira.
-	rotation.y = atan2(-direccion.x, -direccion.z)
-
-	# La bala nace a la altura del centro de los enemigos (esferas de 0.55 m)
-	# y un poco por delante del jugador. Si saliera a la altura del pecho,
-	# pasaría por encima de ellos.
-	var origen := global_position + Vector3(0, 0.8, 0) + direccion * 0.7
+	# El cuerpo gira solo en horizontal hacia el punto de mira.
+	var plana := Vector3(direccion.x, 0.0, direccion.z)
+	if plana.length_squared() > 0.0001:
+		plana = plana.normalized()
+		rotation.y = atan2(-plana.x, -plana.z)
 
 	var bala := BULLET_SCENE.instantiate()
 	var raiz := get_tree().current_scene
