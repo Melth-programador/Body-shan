@@ -127,6 +127,10 @@ const WALK_ANIMATION := "caminar "
 ## la biblioteca la guarda con la clave "agacharse1".
 const CROUCH_ANIMATION := "agacharse1"
 
+## Nombre exacto de la animación de caminar agachado. Es un ciclo que se
+## reproduce en bucle mientras el jugador se desplaza agachado.
+const CROUCH_WALK_ANIMATION := "agacharse(caminar)"
+
 
 # -----------------------------------------------------------------------------
 # VARIABLES INTERNAS (no visibles en el Inspector)
@@ -186,6 +190,9 @@ var _animation_player: AnimationPlayer = null
 ## el aplastado vertical del modelo como respaldo.
 var _has_crouch_animation: bool = false
 
+## Indica si el modelo trae la animación de caminar agachado.
+var _has_crouch_walk_animation: bool = false
+
 
 # -----------------------------------------------------------------------------
 # MÉTODOS DEL CICLO DE VIDA
@@ -228,6 +235,16 @@ func _ready() -> void:
 		var crouch := _animation_player.get_animation(CROUCH_ANIMATION)
 		if crouch:
 			crouch.loop_mode = Animation.LOOP_NONE
+
+	# La animación de caminar agachado es un ciclo continuo. Se reproduce en
+	# bucle mientras el jugador se desplaza agachado.
+	_has_crouch_walk_animation = (
+		_animation_player != null
+		and _animation_player.has_animation(CROUCH_WALK_ANIMATION))
+	if _has_crouch_walk_animation:
+		var crouch_walk := _animation_player.get_animation(CROUCH_WALK_ANIMATION)
+		if crouch_walk:
+			crouch_walk.loop_mode = Animation.LOOP_LINEAR
 
 	# Se localizan la cápsula de colisión y el modelo visual para poder
 	# agacharse sin depender de rutas profundas del árbol.
@@ -593,21 +610,44 @@ func _perform_wall_jump() -> void:
 	rotation.y = atan2(-wall_normal.x, -wall_normal.z)
 
 
-## Reproduce la animación de agacharse mientras el jugador está agachado, o la
-## de caminar mientras se desplaza por el suelo. La pausa al quedarse quieto y
-## ajusta su velocidad a la del jugador.
+## Reproduce la animación que corresponda: caminar agachado mientras el
+## jugador se desplaza agachado, la pose de agachado cuando está quieto, o la
+## de caminar normal cuando está de pie. Ajusta la velocidad de la animación
+## al movimiento real del jugador.
 func _update_animation() -> void:
 	if _animation_player == null:
 		return
 
-	# Mientras está agachado, la animación de agacharse tiene prioridad. Se
-	# inicia en _set_crouching() y no se reinicia aquí: al terminar debe
-	# quedarse quieta en su última pose.
-	if _is_crouching and _has_crouch_animation:
-		return
-
 	# Velocidad horizontal real (sin contar la caída/salto).
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+
+	# Mientras está agachado, la animación de agacharse tiene prioridad.
+	if _is_crouching and _has_crouch_animation:
+		var is_crouch_walking := (
+			is_on_floor()
+			and horizontal_speed > animation_speed_threshold
+			and _has_crouch_walk_animation)
+
+		if is_crouch_walking:
+			# Ciclo de caminar agachado, en bucle mientras se desplaza.
+			if _animation_player.current_animation != CROUCH_WALK_ANIMATION:
+				_animation_player.play(CROUCH_WALK_ANIMATION)
+			elif not _animation_player.is_playing():
+				_animation_player.play()
+
+			# La velocidad base agachado es speed * crouch_speed_multiplier.
+			# Así el ciclo va acompasado con el movimiento real.
+			var crouch_base_speed := maxf(speed * crouch_speed_multiplier, 0.01)
+			_animation_player.speed_scale = clampf(
+				horizontal_speed / crouch_base_speed, 0.5, 1.6)
+			return
+
+		# Si se detiene tras haber caminado agachado, se vuelve a la pose
+		# agachada quieta (último fotograma de la animación de agacharse).
+		if _animation_player.current_animation == CROUCH_WALK_ANIMATION:
+			_show_crouch_pose()
+		return
+
 	var is_walking := is_on_floor() and horizontal_speed > animation_speed_threshold
 
 	if is_walking:
@@ -625,3 +665,20 @@ func _update_animation() -> void:
 	elif _animation_player.is_playing():
 		# Quieto o en el aire: se detiene la animación de caminar.
 		_animation_player.pause()
+
+
+## Coloca el modelo en la pose agachada quieta. Se usa al dejar de caminar
+## agachado: lleva la animación de agacharse a su último fotograma y la pausa,
+## en lugar de reproducirla otra vez desde el principio.
+func _show_crouch_pose() -> void:
+	if _animation_player == null or not _has_crouch_animation:
+		return
+
+	var crouch := _animation_player.get_animation(CROUCH_ANIMATION)
+	if crouch == null:
+		return
+
+	_animation_player.speed_scale = 1.0
+	_animation_player.play(CROUCH_ANIMATION)
+	_animation_player.seek(crouch.length, true)
+	_animation_player.pause()
