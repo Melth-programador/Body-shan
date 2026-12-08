@@ -51,6 +51,10 @@ extends Camera3D
 ## Distancia actual entre la cámara y el jugador, en metros.
 @export var distance: float = 3.0
 
+## Desplazamiento lateral (m) de la cámara hacia la derecha del jugador.
+## Sirve para que el cuerpo no tape el centro de la pantalla ni la mira.
+@export var shoulder_offset: float = 0.75
+
 ## Distancia mínima permitida al hacer zoom con la rueda (no acercarse más).
 @export var min_distance: float = 1.2
 
@@ -258,9 +262,11 @@ func _process(delta: float) -> void:
 		return
 
 	# Punto del mundo alrededor del cual orbita la cámara: la posición del
-	# jugador elevada "height_offset" metros en vertical.
-	# Vector3.UP es el vector (0, 1, 0).
-	var pivot := target.global_position + Vector3.UP * height_offset
+	# jugador elevada "height_offset" metros en vertical. Se le suma un
+	# desplazamiento lateral hacia la derecha para que el personaje quede a un
+	# lado de la pantalla y no tape la mira ni a los enemigos.
+	var derecha := Vector3(cos(_yaw), 0.0, -sin(_yaw))
+	var pivot := target.global_position + Vector3.UP * height_offset + derecha * shoulder_offset
 
 	# Posición ideal de la cámara: punto de órbita más el desplazamiento
 	# calculado por _orbit_offset() multiplicado por la distancia actual.
