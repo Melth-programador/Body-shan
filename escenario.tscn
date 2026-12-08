@@ -17,6 +17,7 @@
 [ext_resource type="Texture2D" uid="uid://uyojakqjrj1a" path="res://agacharse boton.png" id="15_agacharse"]
 [ext_resource type="Texture2D" uid="uid://curupaddg33j3" path="res://pegado ala pared boton.png" id="16_pared"]
 [ext_resource type="PackedScene" uid="uid://ch8mlm3v5wx88" path="res://estructura 1.tscn" id="17_estructura"]
+[ext_resource type="PackedScene" uid="uid://twikx6bttt2d" path="res://MgF3.tscn" id="18_arma"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_jugador"]
 radius = 0.4638672
@@ -166,6 +167,13 @@ shape = SubResource("CapsuleShape_jugador")
 
 [node name="Node3D" parent="Jugador" unique_id=140242520 instance=ExtResource("3_modelo")]
 transform = Transform3D(0.005745582, -1.9354047e-09, 0.66497517, -0.04270513, 0.66362727, 0.00036898686, -0.6636025, -0.042706724, 0.0057337205, -0.0014512539, 0.053322785, 0.14618492)
+
+[node name="ArmaMano" type="Node3D" parent="Jugador"]
+position = Vector3(0.45, 0.98, -0.12)
+rotation = Vector3(0, 1.5707964, 0)
+scale = Vector3(0.5, 0.5, 0.5)
+
+[node name="Arma" parent="Jugador/ArmaMano" instance=ExtResource("18_arma")]
 
 [node name="Camara" type="Camera3D" parent="." unique_id=1132447856]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 29)

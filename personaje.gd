@@ -443,8 +443,10 @@ func _intentar_disparar() -> void:
 	# El personaje gira hacia el punto de mira.
 	rotation.y = atan2(-direccion.x, -direccion.z)
 
-	# La bala nace a la altura del pecho y un poco por delante del jugador.
-	var origen := global_position + Vector3(0, 1.15, 0) + direccion * 0.7
+	# La bala nace a la altura del centro de los enemigos (esferas de 0.55 m)
+	# y un poco por delante del jugador. Si saliera a la altura del pecho,
+	# pasaría por encima de ellos.
+	var origen := global_position + Vector3(0, 0.8, 0) + direccion * 0.7
 
 	var bala := BULLET_SCENE.instantiate()
 	var raiz := get_tree().current_scene
