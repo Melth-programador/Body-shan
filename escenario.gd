@@ -39,6 +39,7 @@ extends Node3D
 @onready var _secreto: Area3D = $Secreto
 @onready var _vida: Label = $Interfaz/Vida
 @onready var _dano_flash: ColorRect = $Interfaz/DanoFlash
+@onready var _municion: Label = $Interfaz/Municion
 
 
 # -----------------------------------------------------------------------------
@@ -84,6 +85,15 @@ func _ready() -> void:
 			int(jugador.call("get_health")),
 			int(jugador.call("get_max_health")))
 
+		# Marcador de munición. Se conecta por señal para no acoplar este
+		# script al tipo concreto del jugador.
+		if jugador.has_signal("ammo_changed"):
+			jugador.connect("ammo_changed", _actualizar_municion)
+			_actualizar_municion(
+				int(jugador.call("get_ammo")),
+				int(jugador.call("get_magazine_size")),
+				bool(jugador.call("is_reloading")))
+
 	# El objetivo se muestra unos segundos y luego se desvanece solo.
 	_objetivo.modulate.a = 1.0
 	var tween_objetivo := create_tween()
@@ -108,6 +118,19 @@ func _actualizar_vida(actual: int, maxima: int) -> void:
 	if _vida_anterior >= 0 and actual < _vida_anterior:
 		_mostrar_destello_dano()
 	_vida_anterior = actual
+
+
+## Actualiza el marcador de munición. Muestra el estado de recarga cuando toca.
+func _actualizar_municion(actual: int, maxima: int, recargando: bool) -> void:
+	if recargando:
+		_municion.text = "RECARGANDO..."
+		_municion.modulate = Color(1.0, 0.75, 0.3, 1.0)
+	else:
+		_municion.text = "BALAS  %d/%d" % [actual, maxima]
+		if actual <= 1:
+			_municion.modulate = Color(1.0, 0.35, 0.3, 1.0)
+		else:
+			_municion.modulate = Color(1.0, 1.0, 1.0, 1.0)
 
 
 ## Destello rojo breve para avisar de que el jugador ha recibido daño.

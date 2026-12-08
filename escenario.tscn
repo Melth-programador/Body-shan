@@ -1367,6 +1367,32 @@ icon = ExtResource("16_pared")
 flat = true
 expand_icon = true
 
+[node name="ShootButton" type="Button" parent="MobileControls" unique_id=1876215533]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -265.0
+offset_top = 112.0
+offset_right = -25.0
+offset_bottom = 202.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 0.92156863, 0.7529412, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.94509804, 0.8, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxBotonNormal")
+theme_override_styles/pressed = SubResource("StyleBoxBotonPressed")
+theme_override_styles/hover = SubResource("StyleBoxBotonHover")
+theme_override_styles/focus = SubResource("StyleBoxBotonNormal")
+text = "DISPARAR"
+flat = true
+
 [node name="Interfaz" type="Control" parent="." unique_id=1407798420]
 layout_mode = 3
 anchors_preset = 15
@@ -1412,6 +1438,24 @@ theme_override_colors/font_outline_color = Color(0.2, 0.02, 0.02, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 24
 text = "VIDA  3/3"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Municion" type="Label" parent="Interfaz" unique_id=1856231044]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -240.0
+offset_top = 64.0
+offset_right = -20.0
+offset_bottom = 102.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.02, 0.02, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "BALAS  6/6"
 horizontal_alignment = 2
 vertical_alignment = 1
 
@@ -1532,6 +1576,81 @@ theme_override_font_sizes/font_size = 26
 text = "Llegaste a la torre de Body Shan"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Mira" type="Control" parent="Interfaz" unique_id=1726349801]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FondoHorizontal" type="ColorRect" parent="Interfaz/Mira" unique_id=1203948576]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -17.0
+offset_top = -3.5
+offset_right = 17.0
+offset_bottom = 3.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.02, 0.02, 0.85)
+
+[node name="FondoVertical" type="ColorRect" parent="Interfaz/Mira" unique_id=1203948577]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -3.5
+offset_top = -17.0
+offset_right = 3.5
+offset_bottom = 17.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.02, 0.02, 0.85)
+
+[node name="Horizontal" type="ColorRect" parent="Interfaz/Mira" unique_id=1203948578]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -15.0
+offset_top = -1.5
+offset_right = 15.0
+offset_bottom = 1.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.95, 0.06, 0.06, 0.95)
+
+[node name="Vertical" type="ColorRect" parent="Interfaz/Mira" unique_id=1203948579]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -1.5
+offset_top = -15.0
+offset_right = 1.5
+offset_bottom = 15.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.95, 0.06, 0.06, 0.95)
 
 [node name="Meta" type="Area3D" parent="." unique_id=1540397584]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -20.6)

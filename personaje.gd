@@ -15,11 +15,14 @@
 #   - Espacio        : saltar (solo desde el suelo).
 #   - Ctrl           : agacharse (mantener pulsado).
 #   - J              : wall jump (salto desde una pared).
+#   - Clic izquierdo o F : disparar hacia donde mira la cámara.
+#   - R              : recargar el cargador.
 #   - Joystick táctil: desplazarse en móvil.
 #   - Botón SALTO    : saltar en móvil.
 #   - Botón CORRER   : correr mientras se mantiene pulsado en móvil.
 #   - Botón AGACHARSE: agacharse mientras se mantiene pulsado en móvil.
 #   - Botón WALL JUMP: saltar desde una pared en móvil.
+#   - Botón DISPARAR : disparar en móvil (recarga solo al vaciar el cargador).
 #
 # El movimiento es horizontal, con aceleración y desaceleración, gravedad
 # cuando el cuerpo está en el aire, deslizamiento por paredes, wall jump,
@@ -40,6 +43,10 @@ extends CharacterBody3D
 ## Se emite cada vez que cambia la vida. La interfaz lo usa para actualizar
 ## el marcador. Los argumentos son (vida actual, vida máxima).
 signal health_changed(current_health: int, max_health: int)
+
+## Se emite cuando cambia la munición o empieza/termina una recarga.
+## Argumentos: (balas en el cargador, tamaño del cargador, recargando).
+signal ammo_changed(current_ammo: int, magazine_size: int, reloading: bool)
 
 
 # -----------------------------------------------------------------------------
@@ -114,6 +121,18 @@ signal health_changed(current_health: int, max_health: int)
 ## Fuerza con la que el jugador sale despedido al recibir daño.
 @export var damage_knockback: float = 6.0
 
+## Balas que caben en el cargador antes de tener que recargar.
+@export var magazine_size: int = 6
+
+## Tiempo mínimo (s) entre disparos seguidos.
+@export var fire_cooldown: float = 0.22
+
+## Tiempo (s) que tarda en recargar el cargador.
+@export var reload_time: float = 1.2
+
+## Daño que quita cada bala al impactar en un enemigo.
+@export var bullet_damage: int = 1
+
 
 # -----------------------------------------------------------------------------
 # CONSTANTES
@@ -130,6 +149,9 @@ const CROUCH_ANIMATION := "agacharse1"
 ## Nombre exacto de la animación de caminar agachado. Es un ciclo que se
 ## reproduce en bucle mientras el jugador se desplaza agachado.
 const CROUCH_WALK_ANIMATION := "agacharse(caminar)"
+
+## Escena de la bala que se instancia al disparar.
+const BULLET_SCENE := preload("res://bala.tscn")
 
 
 # -----------------------------------------------------------------------------
@@ -192,6 +214,15 @@ var _has_crouch_animation: bool = false
 
 ## Indica si el modelo trae la animación de caminar agachado.
 var _has_crouch_walk_animation: bool = false
+
+## Munición del cargador y temporizadores de disparo/recarga.
+var _current_ammo: int = 0
+var _fire_timer: float = 0.0
+var _reload_timer: float = 0.0
+var _is_reloading: bool = false
+
+## Indica si el botón táctil DISPARAR está siendo pulsado.
+var _touch_shoot: bool = false
 
 
 # -----------------------------------------------------------------------------
@@ -266,6 +297,10 @@ func _ready() -> void:
 	_health = max_health
 	health_changed.emit(_health, max_health)
 
+	# El cargador empieza lleno.
+	_current_ammo = magazine_size
+	ammo_changed.emit(_current_ammo, magazine_size, false)
+
 
 ## Devuelve la vida actual. La usa la interfaz de escenario.gd.
 func get_health() -> int:
@@ -275,6 +310,21 @@ func get_health() -> int:
 ## Devuelve la vida máxima. La usa la interfaz de escenario.gd.
 func get_max_health() -> int:
 	return max_health
+
+
+## Devuelve las balas que quedan en el cargador.
+func get_ammo() -> int:
+	return _current_ammo
+
+
+## Devuelve el tamaño del cargador.
+func get_magazine_size() -> int:
+	return magazine_size
+
+
+## Indica si hay una recarga en curso.
+func is_reloading() -> bool:
+	return _is_reloading
 
 
 ## Aplica daño al jugador. La llaman los enemigos al tocarlo.
@@ -352,6 +402,85 @@ func set_touch_crouch(pressed: bool) -> void:
 	_touch_crouch = pressed
 
 
+## Activa o desactiva el disparo desde el botón táctil. Se mantiene disparando
+## al ritmo de la cadencia mientras el botón esté pulsado.
+func set_touch_shoot(pressed: bool) -> void:
+	_touch_shoot = pressed
+
+
+## Pide un disparo puntual (por ejemplo desde un botón que no se mantiene).
+func request_shoot() -> void:
+	_touch_shoot = true
+
+
+## Pide recargar el cargador. La llama el botón táctil o la tecla R.
+func request_reload() -> void:
+	_iniciar_recarga()
+
+
+## Intenta disparar si el cargador tiene balas y la cadencia lo permite.
+func _intentar_disparar() -> void:
+	if _is_reloading or _fire_timer > 0.0:
+		return
+
+	if _current_ammo <= 0:
+		# Sin balas: se recarga automáticamente.
+		_iniciar_recarga()
+		return
+
+	var camara := get_viewport().get_camera_3d()
+	if camara == null:
+		return
+
+	# Dirección horizontal hacia donde mira la cámara. Se descarta la
+	# inclinación vertical para que la bala vaya recta hacia los enemigos.
+	var direccion := -camara.global_transform.basis.z
+	direccion.y = 0.0
+	if direccion.length_squared() < 0.0001:
+		return
+	direccion = direccion.normalized()
+
+	# El personaje gira hacia el punto de mira.
+	rotation.y = atan2(-direccion.x, -direccion.z)
+
+	# La bala nace a la altura del pecho y un poco por delante del jugador.
+	var origen := global_position + Vector3(0, 1.15, 0) + direccion * 0.7
+
+	var bala := BULLET_SCENE.instantiate()
+	var raiz := get_tree().current_scene
+	if raiz == null:
+		raiz = get_parent()
+	raiz.add_child(bala)
+	if bala.has_method("configurar"):
+		bala.call("configurar", origen, direccion, self)
+
+	_current_ammo -= 1
+	_fire_timer = fire_cooldown
+	ammo_changed.emit(_current_ammo, magazine_size, false)
+
+
+## Inicia una recarga si no hay una en curso y el cargador no está lleno.
+func _iniciar_recarga() -> void:
+	if _is_reloading or _current_ammo >= magazine_size:
+		return
+
+	_is_reloading = true
+	_reload_timer = reload_time
+	ammo_changed.emit(_current_ammo, magazine_size, true)
+
+
+## Avanza el temporizador de recarga y la completa al terminar.
+func _actualizar_recarga(delta: float) -> void:
+	if not _is_reloading:
+		return
+
+	_reload_timer = maxf(_reload_timer - delta, 0.0)
+	if _reload_timer <= 0.0:
+		_is_reloading = false
+		_current_ammo = magazine_size
+		ammo_changed.emit(_current_ammo, magazine_size, false)
+
+
 ## _physics_process() es un método virtual que el motor llama en cada paso de
 ## física (60 veces por segundo por defecto). Es el lugar correcto para mover
 ## cuerpos físicos, porque el movimiento queda sincronizado con las colisiones.
@@ -360,6 +489,15 @@ func set_touch_crouch(pressed: bool) -> void:
 func _physics_process(delta: float) -> void:
 	# La invulnerabilidad se agota con el tiempo.
 	_invulnerability_timer = maxf(_invulnerability_timer - delta, 0.0)
+
+	# Temporizadores del arma: cadencia de disparo y recarga en curso.
+	_fire_timer = maxf(_fire_timer - delta, 0.0)
+	_actualizar_recarga(delta)
+
+	# La tecla R recarga manualmente. El botón táctil lo hace al quedarse sin
+	# balas o con request_reload().
+	if Input.is_action_just_pressed("reload"):
+		_iniciar_recarga()
 
 	# =========================================================================
 	# 1) AGACHARSE
@@ -520,7 +658,15 @@ func _physics_process(delta: float) -> void:
 		_respawn()
 
 	# =========================================================================
-	# 6) ANIMACIÓN DEL MODELO
+	# 6) DISPARO
+	# =========================================================================
+	# Mantener el clic izquierdo, F o el botón táctil dispara al ritmo de la
+	# cadencia. Se llama cada fotograma y el propio método respeta el enfriamiento.
+	if Input.is_action_pressed("shoot") or _touch_shoot:
+		_intentar_disparar()
+
+	# =========================================================================
+	# 7) ANIMACIÓN DEL MODELO
 	# =========================================================================
 	_update_animation()
 

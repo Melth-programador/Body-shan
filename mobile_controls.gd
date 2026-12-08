@@ -1,5 +1,6 @@
 # =============================================================================
-# mobile_controls.gd - Botones táctiles de salto, carrera, agacharse y wall jump
+# mobile_controls.gd - Botones táctiles de salto, carrera, agacharse, wall jump
+# y disparo.
 # =============================================================================
 # Este script se adjunta al nodo Control "MobileControls" de "escenario.tscn".
 #
@@ -7,7 +8,8 @@
 # - Detecta si el juego se está ejecutando en un dispositivo táctil (móvil).
 # - Muestra u oculta los controles táctiles según esa detección, pudiendo
 #   forzarlos visibles en escritorio con "force_show_on_desktop".
-# - Conecta los botones "SALTO", "CORRER", "AGACHARSE" y "WALL JUMP".
+# - Conecta los botones "SALTO", "CORRER", "AGACHARSE", "WALL JUMP" y
+#   "DISPARAR".
 #
 # CÓMO SE COMUNICA CON EL JUGADOR:
 # El jugador (CharacterBody3D) pertenece al grupo "player". En lugar de
@@ -23,6 +25,8 @@
 #                       (set_touch_crouch(true/false)).
 #   - Botón WALL JUMP : pide un salto de pared por cada pulsación
 #                       (request_wall_jump()).
+#   - Botón DISPARAR  : mantiene el disparo mientras se pulsa
+#                       (set_touch_shoot(true/false)).
 # =============================================================================
 
 # Hereda de Control: nodo de interfaz que puede contener botones y recibir
@@ -93,6 +97,12 @@ func _ready() -> void:
 	if wall_jump_button:
 		wall_jump_button.button_down.connect(_on_wall_jump_button_down)
 
+	# Botón de disparo: se mantiene disparando mientras esté pulsado.
+	var shoot_button := get_node_or_null("ShootButton") as Button
+	if shoot_button:
+		shoot_button.button_down.connect(_on_shoot_button_down)
+		shoot_button.button_up.connect(_on_shoot_button_up)
+
 
 ## _exit_tree() se ejecuta al salir de la escena. Si el botón de correr seguía
 ## pulsado (por ejemplo, al cambiar de escena), se avisa al jugador para que
@@ -101,6 +111,7 @@ func _exit_tree() -> void:
 	if _is_touch_device or force_show_on_desktop:
 		get_tree().call_group("player", "set_touch_sprint", false)
 		get_tree().call_group("player", "set_touch_crouch", false)
+		get_tree().call_group("player", "set_touch_shoot", false)
 
 
 # -----------------------------------------------------------------------------
@@ -138,3 +149,13 @@ func _on_crouch_button_up() -> void:
 ## una pared; en caso contrario, la petición se descarta.
 func _on_wall_jump_button_down() -> void:
 	get_tree().call_group("player", "request_wall_jump")
+
+
+## Mantiene el disparo mientras el botón esté pulsado.
+func _on_shoot_button_down() -> void:
+	get_tree().call_group("player", "set_touch_shoot", true)
+
+
+## Deja de disparar al soltar el botón.
+func _on_shoot_button_up() -> void:
+	get_tree().call_group("player", "set_touch_shoot", false)

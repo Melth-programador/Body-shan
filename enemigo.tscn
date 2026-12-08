@@ -20,7 +20,27 @@ height = 1.1
 radial_segments = 24
 rings = 12
 
+[sub_resource type="StandardMaterial3D" id="Mat_barra_fondo"]
+transparency = 1
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(0.03, 0.03, 0.03, 0.85)
+
+[sub_resource type="QuadMesh" id="Quad_barra_fondo"]
+material = SubResource("Mat_barra_fondo")
+size = Vector2(0.9, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="Mat_barra_relleno"]
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(0.15, 0.9, 0.2, 1)
+
+[sub_resource type="QuadMesh" id="Quad_barra_relleno"]
+material = SubResource("Mat_barra_relleno")
+size = Vector2(0.9, 0.075)
+
 [node name="Enemigo" type="CharacterBody3D"]
+collision_layer = 3
 script = ExtResource("1_enemigo")
 
 [node name="Malla" type="MeshInstance3D" parent="."]
@@ -28,3 +48,13 @@ mesh = SubResource("SphereMesh_enemigo")
 
 [node name="Colision" type="CollisionShape3D" parent="."]
 shape = SubResource("SphereShape_enemigo")
+
+[node name="BarraVida" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+
+[node name="Fondo" type="MeshInstance3D" parent="BarraVida"]
+mesh = SubResource("Quad_barra_fondo")
+
+[node name="Relleno" type="MeshInstance3D" parent="BarraVida"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.003)
+mesh = SubResource("Quad_barra_relleno")
