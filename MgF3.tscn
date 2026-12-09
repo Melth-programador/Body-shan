@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://twikx6bttt2d"]
+
+[ext_resource type="PackedScene" uid="uid://bf8wywpi8f5mh" path="res://accesorio1.tscn" id="1_4p2k1"]
+[ext_resource type="PackedScene" uid="uid://cooxs50ekyryb" path="res://cuerpo de arma1.tscn" id="2_u4rom"]
+[ext_resource type="PackedScene" uid="uid://cn00g8ptmfcyf" path="res://cañon.tscn" id="3_303g3"]
+
+[node name="Node3D" type="Node3D" unique_id=1007627098]
+transform = Transform3D(1.509, 0, 0, 0, 1.509, 0, 0, 0, 1.509, -0.1689071, -0.31059796, 0)
+
+[node name="accesorio_1" parent="." unique_id=293271091 instance=ExtResource("1_4p2k1")]
+transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 0.99999994, -0.020452797, -0.33717364, 0.009219397)
+
+[node name="cuerpo_(rifle)" parent="." unique_id=2071678568 instance=ExtResource("2_u4rom")]
+transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 0.99999994, -0.010290138, 0.054312244, -0.0045329095)
+
+[node name="cañon de cilindro" parent="." unique_id=1235836553 instance=ExtResource("3_303g3")]
+transform = Transform3D(0.007488374, 0, 0.99997187, 0, 0.9999998, 0, -0.99997187, 0, 0.007488374, 0.77241296, 0.20420562, -0.0030344566)
