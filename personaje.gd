@@ -17,14 +17,17 @@
 #   - Ctrl           : agacharse (mantener pulsado).
 #   - J              : Acción contextual (contra una pared trepa si se puede
 #                      subir encima; si no se puede, hace wall jump).
-#   - Clic izquierdo o F : disparar hacia donde mira la cámara.
-#   - R              : recargar el cargador.
+#   - Clic izquierdo o F : disparar hacia donde mira la cámara (con arma).
+#   - R              : recargar el cargador (con arma).
+#   - Q o 1          : sacar / guardar el arma (sin arma corre más rápido;
+#                      con arma se mueve un poco más lento).
 #   - Joystick táctil: desplazarse en móvil.
 #   - Botón SALTO    : saltar en suelo; en pared trepa o hace wall jump.
 #   - Botón CORRER   : correr mientras se mantiene pulsado en móvil.
 #   - Botón AGACHARSE: agacharse mientras se mantiene pulsado en móvil.
 #   - Botón ACCIÓN   : trepar si se puede subir a la pared; si no, wall jump.
-#   - Botón DISPARAR : disparar en móvil (recarga solo al vaciar el cargador).
+#   - Botón ARMA     : sacar o guardar el arma en móvil.
+#   - Botón DISPARAR : disparar en móvil (visible solo con el arma equipada).
 #
 # El movimiento es horizontal, con aceleración y desaceleración, gravedad
 # cuando el cuerpo está en el aire, deslizamiento por paredes, trepado (mantle)
@@ -49,6 +52,9 @@ signal health_changed(current_health: int, max_health: int)
 ## Se emite cuando cambia la munición o empieza/termina una recarga.
 ## Argumentos: (balas en el cargador, tamaño del cargador, recargando).
 signal ammo_changed(current_ammo: int, magazine_size: int, reloading: bool)
+
+## Se emite cuando el jugador saca o guarda el arma.
+signal weapon_equipped_changed(equipped: bool)
 
 ## Se emite cuando cambia el estado de interacción con paredes/bordes.
 ## Permite a la interfaz o animaciones reaccionar al colgarse o deslizarse.
@@ -165,6 +171,16 @@ enum WallState {
 ## Daño que quita cada bala al impactar en un enemigo.
 @export var bullet_damage: int = 1
 
+## Si es true, el jugador empieza con el arma en la mano; si es false, empieza
+## en modo sin arma (más rápido) hasta pulsar el botón o la tecla Q/1.
+@export var start_with_weapon: bool = false
+
+## Multiplicador de velocidad mientras NO tiene el arma equipada (> 1.0 = más rápido).
+@export_range(1.0, 2.0, 0.05) var unarmed_speed_multiplier: float = 1.25
+
+## Multiplicador de velocidad mientras TIENE el arma equipada (< 1.0 = más lento).
+@export_range(0.4, 1.0, 0.05) var armed_speed_multiplier: float = 0.85
+
 
 # -----------------------------------------------------------------------------
 # CONSTANTES
@@ -181,6 +197,12 @@ const CROUCH_ANIMATION := "agacharse1"
 ## Nombre exacto de la animación de caminar agachado. Es un ciclo que se
 ## reproduce en bucle mientras el jugador se desplaza agachado.
 const CROUCH_WALK_ANIMATION := "agacharse(caminar)"
+
+## Nombre exacto de la pose sosteniendo el arma en el AnimationPlayer.
+const HOLD_WEAPON_ANIMATION := "agarrando arma"
+
+## Nombre de la acción de entrada para sacar/guardar el arma.
+const TOGGLE_WEAPON_ACTION := "toggle_weapon"
 
 ## Escena de la bala que se instancia al disparar.
 const BULLET_SCENE := preload("res://bala.tscn")
@@ -266,6 +288,18 @@ var _has_crouch_animation: bool = false
 ## Indica si el modelo trae la animación de caminar agachado.
 var _has_crouch_walk_animation: bool = false
 
+## Indica si el modelo trae la animación/pose sosteniendo el arma.
+var _has_hold_weapon_animation: bool = false
+
+## Estado actual del arma (false = modo sin arma, true = arma equipada).
+var _weapon_equipped: bool = false
+
+## Nodo visual del arma dentro del modelo del personaje (Mgf3).
+var _weapon_node: Node3D = null
+
+## Petición de sacar/guardar arma hecha desde los controles táctiles.
+var _toggle_weapon_requested: bool = false
+
 ## Munición del cargador y temporizadores de disparo/recarga.
 var _current_ammo: int = 0
 var _fire_timer: float = 0.0
@@ -328,6 +362,22 @@ func _ready() -> void:
 		if crouch_walk:
 			crouch_walk.loop_mode = Animation.LOOP_LINEAR
 
+	# La pose sosteniendo el arma se muestra cuando está quieto con el arma sacada.
+	_has_hold_weapon_animation = (
+		_animation_player != null
+		and _animation_player.has_animation(HOLD_WEAPON_ANIMATION))
+	if _has_hold_weapon_animation:
+		var hold_weapon := _animation_player.get_animation(HOLD_WEAPON_ANIMATION)
+		if hold_weapon:
+			hold_weapon.loop_mode = Animation.LOOP_NONE
+
+	# Se busca el nodo visual del arma (Mgf3) dentro del modelo del personaje.
+	_weapon_node = find_child("Mgf3", true, false) as Node3D
+
+	# Se asegura que exista la acción de teclado "toggle_weapon" (Q y 1 por defecto)
+	# sin sobrescribir la configuración personalizada si ya existe en InputMap.
+	_ensure_toggle_weapon_action()
+
 	# Se localizan la cápsula de colisión y el modelo visual para poder
 	# agacharse sin depender de rutas profundas del árbol.
 	_collision_shape = get_node_or_null("Colision") as CollisionShape3D
@@ -351,6 +401,10 @@ func _ready() -> void:
 	# El cargador empieza lleno.
 	_current_ammo = magazine_size
 	ammo_changed.emit(_current_ammo, magazine_size, false)
+
+	# Estado inicial del arma (por defecto empieza en modo sin arma).
+	_weapon_equipped = start_with_weapon
+	_apply_weapon_state()
 
 
 ## Devuelve la vida actual. La usa la interfaz de escenario.gd.
@@ -376,6 +430,29 @@ func get_magazine_size() -> int:
 ## Indica si hay una recarga en curso.
 func is_reloading() -> bool:
 	return _is_reloading
+
+
+## Indica si el jugador tiene actualmente el arma sacada (equipada).
+func is_weapon_equipped() -> bool:
+	return _weapon_equipped
+
+
+## Cambia explícitamente entre modo con arma (true) y modo sin arma (false).
+func set_weapon_equipped(equipped: bool) -> void:
+	if _weapon_equipped == equipped:
+		return
+	_weapon_equipped = equipped
+	_apply_weapon_state()
+
+
+## Alterna entre sacar y guardar el arma.
+func toggle_weapon() -> void:
+	set_weapon_equipped(not _weapon_equipped)
+
+
+## Solicita sacar o guardar el arma desde los controles táctiles.
+func request_toggle_weapon() -> void:
+	_toggle_weapon_requested = true
 
 
 ## Devuelve el estado actual de interacción con paredes (enum WallState).
@@ -491,9 +568,10 @@ func request_reload() -> void:
 	_iniciar_recarga()
 
 
-## Intenta disparar si el cargador tiene balas y la cadencia lo permite.
+## Intenta disparar si tiene el arma equipada, el cargador tiene balas y la
+## cadencia lo permite.
 func _intentar_disparar() -> void:
-	if _is_reloading or _fire_timer > 0.0:
+	if not _weapon_equipped or _is_reloading or _fire_timer > 0.0:
 		return
 
 	if _current_ammo <= 0:
@@ -546,9 +624,10 @@ func _intentar_disparar() -> void:
 	ammo_changed.emit(_current_ammo, magazine_size, false)
 
 
-## Inicia una recarga si no hay una en curso y el cargador no está lleno.
+## Inicia una recarga si tiene el arma sacada, no hay una en curso y el
+## cargador no está lleno.
 func _iniciar_recarga() -> void:
-	if _is_reloading or _current_ammo >= magazine_size:
+	if not _weapon_equipped or _is_reloading or _current_ammo >= magazine_size:
 		return
 
 	_is_reloading = true
@@ -581,6 +660,15 @@ func _physics_process(delta: float) -> void:
 	# Temporizadores del arma: cadencia de disparo y recarga en curso.
 	_fire_timer = maxf(_fire_timer - delta, 0.0)
 	_actualizar_recarga(delta)
+
+	# Sacar o guardar el arma (tecla Q / 1 en PC o botón táctil ARMA).
+	var wants_toggle_weapon := (
+		(InputMap.has_action(TOGGLE_WEAPON_ACTION)
+			and Input.is_action_just_pressed(TOGGLE_WEAPON_ACTION))
+		or _toggle_weapon_requested)
+	_toggle_weapon_requested = false
+	if wants_toggle_weapon:
+		toggle_weapon()
 
 	# La tecla R recarga manualmente. El botón táctil lo hace al quedarse sin
 	# balas o con request_reload().
@@ -749,8 +837,12 @@ func _physics_process(delta: float) -> void:
 	# =========================================================================
 	# 4) VELOCIDAD HORIZONTAL
 	# =========================================================================
-	# Velocidad objetivo base: la velocidad de caminar.
-	var current_speed := speed
+	# Velocidad base ajustada según el modo de arma: sin arma es más rápido
+	# (unarmed_speed_multiplier) y con el arma sacada es un poco más lento
+	# (armed_speed_multiplier).
+	var weapon_speed_factor := (
+		armed_speed_multiplier if _weapon_equipped else unarmed_speed_multiplier)
+	var current_speed := speed * weapon_speed_factor
 
 	# Agachado se reduce la velocidad y no se puede correr. Si no está
 	# agachado, Shift o el botón CORRER multiplican la velocidad.
@@ -796,9 +888,9 @@ func _physics_process(delta: float) -> void:
 	# =========================================================================
 	# 6) DISPARO
 	# =========================================================================
-	# Mantener el clic izquierdo, F o el botón táctil dispara al ritmo de la
-	# cadencia. Se llama cada fotograma y el propio método respeta el enfriamiento.
-	if Input.is_action_pressed("shoot") or _touch_shoot:
+	# Solo se puede disparar cuando el arma está equipada. Mantener el clic
+	# izquierdo, F o el botón táctil dispara al ritmo de la cadencia.
+	if _weapon_equipped and (Input.is_action_pressed("shoot") or _touch_shoot):
 		_intentar_disparar()
 
 	# =========================================================================
@@ -1150,13 +1242,84 @@ func _update_animation() -> void:
 		elif not _animation_player.is_playing():
 			_animation_player.play()
 
-		# La animación se acelera con la velocidad: al correr (Shift o botón
-		# CORRER) se ve más rápida que al caminar.
+		# La animación se acelera con la velocidad real: sin arma o corriendo
+		# se mueve más rápido; con arma se acompaña el paso más pausado.
+		var max_walk_scale := maxf(unarmed_speed_multiplier, 1.0) * sprint_multiplier + 0.2
 		_animation_player.speed_scale = clampf(
-			horizontal_speed / speed, 0.5, sprint_multiplier + 0.2)
-	elif _animation_player.is_playing():
-		# Quieto o en el aire: se detiene la animación de caminar.
+			horizontal_speed / speed, 0.5, max_walk_scale)
+	elif _weapon_equipped and _has_hold_weapon_animation:
+		# Quieto con el arma sacada: muestra la pose sosteniendo el arma.
+		if _animation_player.current_animation != HOLD_WEAPON_ANIMATION:
+			_show_hold_weapon_pose()
+	else:
+		# Quieto sin arma (o en el aire): si venía de sostener el arma, vuelve
+		# a la pose relajada de pie; si caminaba, simplemente pausa.
+		if _animation_player.current_animation == HOLD_WEAPON_ANIMATION:
+			_restore_standing_pose()
+		elif _animation_player.is_playing():
+			_animation_player.pause()
+
+
+## Registra por defecto la acción "toggle_weapon" con las teclas Q y 1 si no
+## está definida todavía en el InputMap del proyecto.
+func _ensure_toggle_weapon_action() -> void:
+	if InputMap.has_action(TOGGLE_WEAPON_ACTION):
+		return
+
+	InputMap.add_action(TOGGLE_WEAPON_ACTION)
+	for physical_key in [KEY_Q, KEY_1]:
+		var key_event := InputEventKey.new()
+		key_event.physical_keycode = physical_key
+		InputMap.action_add_event(TOGGLE_WEAPON_ACTION, key_event)
+
+
+## Aplica el estado visual, de disparo/recarga y de pose al sacar o guardar el arma.
+func _apply_weapon_state() -> void:
+	if _weapon_node:
+		_weapon_node.visible = _weapon_equipped
+
+	if not _weapon_equipped:
+		_touch_shoot = false
+		if _is_reloading:
+			_is_reloading = false
+			_reload_timer = 0.0
+			ammo_changed.emit(_current_ammo, magazine_size, false)
+		if not _is_crouching:
+			_restore_standing_pose()
+	elif not _is_crouching and _has_hold_weapon_animation:
+		var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+		if horizontal_speed <= animation_speed_threshold:
+			_show_hold_weapon_pose()
+
+	weapon_equipped_changed.emit(_weapon_equipped)
+
+
+## Restaura la pose base de pie (brazos relajados) antes de pasar al modo sin arma.
+func _restore_standing_pose() -> void:
+	if _animation_player == null:
+		return
+
+	if _animation_player.has_animation("RESET"):
+		_animation_player.play("RESET")
+		_animation_player.seek(0.0, true)
+
+	if _animation_player.has_animation(WALK_ANIMATION):
+		_animation_player.play(WALK_ANIMATION)
+		_animation_player.seek(0.0, true)
 		_animation_player.pause()
+	else:
+		_animation_player.stop()
+
+
+## Coloca el modelo en la pose de sostener el arma equipada.
+func _show_hold_weapon_pose() -> void:
+	if _animation_player == null or not _has_hold_weapon_animation:
+		return
+
+	_animation_player.speed_scale = 1.0
+	_animation_player.play(HOLD_WEAPON_ANIMATION)
+	_animation_player.seek(0.0, true)
+	_animation_player.pause()
 
 
 ## Coloca el modelo en la pose agachada quieta. Se usa al dejar de caminar

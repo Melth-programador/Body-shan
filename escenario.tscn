@@ -1434,6 +1434,28 @@ theme_override_styles/hover = SubResource("StyleBoxDisparoHover")
 theme_override_styles/focus = SubResource("StyleBoxDisparoNormal")
 text = "DISPARAR"
 
+[node name="WeaponButton" type="Button" parent="MobileControls" unique_id=1942856103]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.56
+anchor_top = 0.213
+anchor_right = 0.742
+anchor_bottom = 0.315
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 0.92156863, 0.7529412, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.94509804, 0.8, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxBotonNormal")
+theme_override_styles/pressed = SubResource("StyleBoxBotonPressed")
+theme_override_styles/hover = SubResource("StyleBoxBotonHover")
+theme_override_styles/focus = SubResource("StyleBoxBotonNormal")
+text = "SACAR ARMA"
+
 [node name="Interfaz" type="Control" parent="." unique_id=1407798420]
 layout_mode = 3
 anchors_preset = 15

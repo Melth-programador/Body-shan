@@ -51,9 +51,15 @@ extends Camera3D
 ## Distancia actual entre la cámara y el jugador, en metros.
 @export var distance: float = 3.0
 
-## Desplazamiento lateral (m) de la cámara hacia la derecha del jugador.
+## Desplazamiento lateral (m) de la cámara hacia la derecha con el arma sacada.
 ## Sirve para que el cuerpo no tape el centro de la pantalla ni la mira.
 @export var shoulder_offset: float = 0.75
+
+## Desplazamiento lateral (m) de la cámara en modo sin arma (0 = centrada).
+@export var unarmed_shoulder_offset: float = 0.0
+
+## Rapidez con la que la cámara transiciona entre vista centrada y al hombro.
+@export var shoulder_transition_speed: float = 10.0
 
 ## Distancia mínima permitida al hacer zoom con la rueda (no acercarse más).
 @export var min_distance: float = 1.2
@@ -122,6 +128,9 @@ var _is_touch_device: bool = false
 ## admite varios toques a la vez sin mezclar sus movimientos.
 var _look_touch_index: int = -1
 
+## Desplazamiento lateral actual interpolado suavemente según el modo de arma.
+var _current_shoulder_offset: float = 0.0
+
 
 # -----------------------------------------------------------------------------
 # MÉTODOS DEL CICLO DE VIDA
@@ -155,6 +164,13 @@ func _ready() -> void:
 	# (CollisionObject3D) tienen un RID de física que podamos excluir del rayo.
 	if target is CollisionObject3D:
 		_target_rid = (target as CollisionObject3D).get_rid()
+
+	# Arranca alineada con el estado inicial del arma para evitar saltos.
+	if target != null and target.has_method("is_weapon_equipped"):
+		var equipped := bool(target.call("is_weapon_equipped"))
+		_current_shoulder_offset = shoulder_offset if equipped else unarmed_shoulder_offset
+	else:
+		_current_shoulder_offset = shoulder_offset
 
 	# MOUSE_MODE_CAPTURED oculta el cursor y lo mantiene dentro de la ventana.
 	# Así el ratón sirve para girar la cámara y no para mover un puntero.
@@ -265,11 +281,24 @@ func _process(delta: float) -> void:
 		return
 
 	# Punto del mundo alrededor del cual orbita la cámara: la posición del
-	# jugador elevada "height_offset" metros en vertical. Se le suma un
-	# desplazamiento lateral hacia la derecha para que el personaje quede a un
-	# lado de la pantalla y no tape la mira ni a los enemigos.
+	# jugador elevada "height_offset" metros en vertical. Con el arma sacada se
+	# desplaza hacia el hombro para no tapar la mira; sin arma se centra suavemente.
+	var target_shoulder := shoulder_offset
+	if target.has_method("is_weapon_equipped"):
+		target_shoulder = (
+			shoulder_offset
+			if bool(target.call("is_weapon_equipped"))
+			else unarmed_shoulder_offset)
+	_current_shoulder_offset = lerpf(
+		_current_shoulder_offset,
+		target_shoulder,
+		1.0 - exp(-shoulder_transition_speed * delta))
+
 	var derecha := Vector3(cos(_yaw), 0.0, -sin(_yaw))
-	var pivot := target.global_position + Vector3.UP * height_offset + derecha * shoulder_offset
+	var pivot := (
+		target.global_position
+		+ Vector3.UP * height_offset
+		+ derecha * _current_shoulder_offset)
 
 	# Posición ideal de la cámara: punto de órbita más el desplazamiento
 	# calculado por _orbit_offset() multiplicado por la distancia actual.

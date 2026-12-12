@@ -8,7 +8,7 @@
 # - Detecta si el juego se está ejecutando en un dispositivo táctil (móvil).
 # - Muestra u oculta los controles táctiles según esa detección, pudiendo
 #   forzarlos visibles en escritorio con "force_show_on_desktop".
-# - Conecta los botones "SALTO", "CORRER", "AGACHARSE", "WALL JUMP" y
+# - Conecta los botones "SALTO", "CORRER", "AGACHARSE", "ACCIÓN", "ARMA" y
 #   "DISPARAR".
 #
 # CÓMO SE COMUNICA CON EL JUGADOR:
@@ -26,8 +26,9 @@
 #                       (set_touch_crouch(true/false)).
 #   - Botón ACCIÓN    : trepa si se puede subir a la pared; si no puede, hace
 #                       wall jump (request_action()).
-#   - Botón DISPARAR  : mantiene el disparo mientras se pulsa
-#                       (set_touch_shoot(true/false)).
+#   - Botón ARMA      : saca o guarda el arma (request_toggle_weapon()).
+#   - Botón DISPARAR  : mantiene el disparo mientras se pulsa (visible solo
+#                       con el arma equipada; set_touch_shoot(true/false)).
 # =============================================================================
 
 # Hereda de Control: nodo de interfaz que puede contener botones y recibir
@@ -51,6 +52,10 @@ extends Control
 ## True si la sesión actual usa pantalla táctil. En escritorio vale false y
 ## los controles permanecen ocultos, salvo que force_show_on_desktop sea true.
 var _is_touch_device: bool = false
+
+## Referencias a los botones dependientes del estado del arma.
+var _shoot_button: Button = null
+var _weapon_button: Button = null
 
 
 # -----------------------------------------------------------------------------
@@ -98,11 +103,27 @@ func _ready() -> void:
 	if wall_jump_button:
 		wall_jump_button.button_down.connect(_on_wall_jump_button_down)
 
-	# Botón de disparo: se mantiene disparando mientras esté pulsado.
-	var shoot_button := get_node_or_null("ShootButton") as Button
-	if shoot_button:
-		shoot_button.button_down.connect(_on_shoot_button_down)
-		shoot_button.button_up.connect(_on_shoot_button_up)
+	# Botón de disparo: se mantiene disparando mientras esté pulsado y solo
+	# se muestra cuando el jugador tiene el arma sacada.
+	_shoot_button = get_node_or_null("ShootButton") as Button
+	if _shoot_button:
+		_shoot_button.button_down.connect(_on_shoot_button_down)
+		_shoot_button.button_up.connect(_on_shoot_button_up)
+
+	# Botón de sacar / guardar arma.
+	_weapon_button = get_node_or_null("WeaponButton") as Button
+	if _weapon_button:
+		_weapon_button.button_down.connect(_on_weapon_button_down)
+
+	# Sincroniza los botones con el estado inicial y futuro del arma del jugador.
+	var jugador := get_tree().get_first_node_in_group("player")
+	if jugador:
+		if jugador.has_signal("weapon_equipped_changed"):
+			jugador.connect("weapon_equipped_changed", _on_weapon_equipped_changed)
+		var equipada := true
+		if jugador.has_method("is_weapon_equipped"):
+			equipada = bool(jugador.call("is_weapon_equipped"))
+		_on_weapon_equipped_changed(equipada)
 
 
 ## _exit_tree() se ejecuta al salir de la escena. Si el botón de correr seguía
@@ -160,3 +181,18 @@ func _on_shoot_button_down() -> void:
 ## Deja de disparar al soltar el botón.
 func _on_shoot_button_up() -> void:
 	get_tree().call_group("player", "set_touch_shoot", false)
+
+
+## Saca o guarda el arma al pulsar el botón táctil ARMA.
+func _on_weapon_button_down() -> void:
+	get_tree().call_group("player", "request_toggle_weapon")
+
+
+## Actualiza el texto del botón de arma y muestra/oculta el botón de disparo.
+func _on_weapon_equipped_changed(equipped: bool) -> void:
+	if _weapon_button:
+		_weapon_button.text = "GUARDAR ARMA" if equipped else "SACAR ARMA"
+	if _shoot_button:
+		_shoot_button.visible = equipped
+	if not equipped:
+		get_tree().call_group("player", "set_touch_shoot", false)

@@ -40,6 +40,7 @@ extends Node3D
 @onready var _vida: Label = $Interfaz/Vida
 @onready var _dano_flash: ColorRect = $Interfaz/DanoFlash
 @onready var _municion: Label = $Interfaz/Municion
+@onready var _mira: Control = $Interfaz/Mira
 
 
 # -----------------------------------------------------------------------------
@@ -57,6 +58,12 @@ var _saliendo: bool = false
 
 ## Vida mostrada en el fotograma anterior, para detectar cuándo baja.
 var _vida_anterior: int = -1
+
+## Último estado conocido del arma y la munición para mantener el HUD al día.
+var _arma_equipada: bool = false
+var _balas_actuales: int = 0
+var _balas_maximas: int = 0
+var _recargando_arma: bool = false
 
 
 # -----------------------------------------------------------------------------
@@ -85,14 +92,24 @@ func _ready() -> void:
 			int(jugador.call("get_health")),
 			int(jugador.call("get_max_health")))
 
-		# Marcador de munición. Se conecta por señal para no acoplar este
-		# script al tipo concreto del jugador.
+		# Marcador de munición y estado del arma. Se conectan por señal para no
+		# acoplar este script al tipo concreto del jugador.
 		if jugador.has_signal("ammo_changed"):
 			jugador.connect("ammo_changed", _actualizar_municion)
-			_actualizar_municion(
-				int(jugador.call("get_ammo")),
-				int(jugador.call("get_magazine_size")),
-				bool(jugador.call("is_reloading")))
+		if jugador.has_signal("weapon_equipped_changed"):
+			jugador.connect("weapon_equipped_changed", _actualizar_modo_arma)
+
+		if jugador.has_method("is_weapon_equipped"):
+			_arma_equipada = bool(jugador.call("is_weapon_equipped"))
+		else:
+			_arma_equipada = true
+
+		if jugador.has_method("get_ammo"):
+			_balas_actuales = int(jugador.call("get_ammo"))
+			_balas_maximas = int(jugador.call("get_magazine_size"))
+			_recargando_arma = bool(jugador.call("is_reloading"))
+
+		_actualizar_modo_arma(_arma_equipada)
 
 	# El objetivo se muestra unos segundos y luego se desvanece solo.
 	_objetivo.modulate.a = 1.0
@@ -122,6 +139,15 @@ func _actualizar_vida(actual: int, maxima: int) -> void:
 
 ## Actualiza el marcador de munición. Muestra el estado de recarga cuando toca.
 func _actualizar_municion(actual: int, maxima: int, recargando: bool) -> void:
+	_balas_actuales = actual
+	_balas_maximas = maxima
+	_recargando_arma = recargando
+
+	if not _arma_equipada:
+		_municion.text = "SIN ARMA  [Q]"
+		_municion.modulate = Color(0.82, 0.92, 1.0, 0.9)
+		return
+
 	if recargando:
 		_municion.text = "RECARGANDO..."
 		_municion.modulate = Color(1.0, 0.75, 0.3, 1.0)
@@ -131,6 +157,15 @@ func _actualizar_municion(actual: int, maxima: int, recargando: bool) -> void:
 			_municion.modulate = Color(1.0, 0.35, 0.3, 1.0)
 		else:
 			_municion.modulate = Color(1.0, 1.0, 1.0, 1.0)
+
+
+## Muestra u oculta la mira y actualiza el indicador superior según si el
+## jugador está en modo sin arma o con el arma equipada.
+func _actualizar_modo_arma(equipada: bool) -> void:
+	_arma_equipada = equipada
+	if _mira:
+		_mira.visible = equipada
+	_actualizar_municion(_balas_actuales, _balas_maximas, _recargando_arma)
 
 
 ## Destello rojo breve para avisar de que el jugador ha recibido daño.
