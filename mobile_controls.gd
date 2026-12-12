@@ -18,13 +18,14 @@
 # conocer la ruta exacta del jugador.
 #
 # CONTROLES:
-#   - Botón SALTO     : pide un salto por cada pulsación (request_jump()).
+#   - Botón SALTO     : salta desde el suelo; en pared/borde trepa si se puede
+#                       subir o hace wall jump si no (request_jump()).
 #   - Botón CORRER    : mantiene la carrera mientras se mantiene pulsado
 #                       (set_touch_sprint(true/false)).
 #   - Botón AGACHARSE : mantiene el agachado mientras se mantiene pulsado
 #                       (set_touch_crouch(true/false)).
-#   - Botón WALL JUMP : pide un salto de pared por cada pulsación
-#                       (request_wall_jump()).
+#   - Botón ACCIÓN    : trepa si se puede subir a la pared; si no puede, hace
+#                       wall jump (request_action()).
 #   - Botón DISPARAR  : mantiene el disparo mientras se pulsa
 #                       (set_touch_shoot(true/false)).
 # =============================================================================
@@ -145,10 +146,10 @@ func _on_crouch_button_up() -> void:
 	get_tree().call_group("player", "set_touch_crouch", false)
 
 
-## Pide un wall jump. Solo se aplica si el jugador está en el aire tocando
-## una pared; en caso contrario, la petición se descarta.
+## Pide la acción contextual al jugador (wall jump en pared alta o desde un
+## borde, e interacciones futuras).
 func _on_wall_jump_button_down() -> void:
-	get_tree().call_group("player", "request_wall_jump")
+	get_tree().call_group("player", "request_action")
 
 
 ## Mantiene el disparo mientras el botón esté pulsado.

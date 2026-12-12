@@ -12,22 +12,24 @@
 # CONTROLES:
 #   - WASD o flechas : desplazarse en relación a la cámara.
 #   - Shift          : correr (multiplica la velocidad).
-#   - Espacio        : saltar (solo desde el suelo).
+#   - Espacio        : saltar en suelo; contra una pared en el aire trepa si se
+#                      puede subir encima o hace wall jump si no se puede.
 #   - Ctrl           : agacharse (mantener pulsado).
-#   - J              : wall jump (salto desde una pared).
+#   - J              : Acción contextual (contra una pared trepa si se puede
+#                      subir encima; si no se puede, hace wall jump).
 #   - Clic izquierdo o F : disparar hacia donde mira la cámara.
 #   - R              : recargar el cargador.
 #   - Joystick táctil: desplazarse en móvil.
-#   - Botón SALTO    : saltar en móvil.
+#   - Botón SALTO    : saltar en suelo; en pared trepa o hace wall jump.
 #   - Botón CORRER   : correr mientras se mantiene pulsado en móvil.
 #   - Botón AGACHARSE: agacharse mientras se mantiene pulsado en móvil.
-#   - Botón WALL JUMP: saltar desde una pared en móvil.
+#   - Botón ACCIÓN   : trepar si se puede subir a la pared; si no, wall jump.
 #   - Botón DISPARAR : disparar en móvil (recarga solo al vaciar el cargador).
 #
 # El movimiento es horizontal, con aceleración y desaceleración, gravedad
-# cuando el cuerpo está en el aire, deslizamiento por paredes, wall jump,
-# coyote time (margen para saltar tras dejar el borde) y reaparición si el
-# jugador cae del mapa.
+# cuando el cuerpo está en el aire, deslizamiento por paredes, trepado (mantle)
+# o wall jump según si la pared tiene espacio libre encima al pulsar Salto o
+# Acción, coyote time y reaparición si el jugador cae del mapa.
 #
 # SISTEMA DE VIDA:
 # El jugador tiene varios puntos de vida. Los enemigos le llaman a
@@ -47,6 +49,21 @@ signal health_changed(current_health: int, max_health: int)
 ## Se emite cuando cambia la munición o empieza/termina una recarga.
 ## Argumentos: (balas en el cargador, tamaño del cargador, recargando).
 signal ammo_changed(current_ammo: int, magazine_size: int, reloading: bool)
+
+## Se emite cuando cambia el estado de interacción con paredes/bordes.
+## Permite a la interfaz o animaciones reaccionar al colgarse o deslizarse.
+signal wall_state_changed(new_state: int)
+
+## Estados exclusivos de interacción con paredes:
+##   - NONE       : sin interacción especial con pared.
+##   - WALL_SLIDE : pegado/deslizándose en una pared en el aire (Salto o Acción
+##                  trepan si hay borde libre encima, o hacen wall jump si no).
+##   - MANTLING   : trepando suavemente encima de la plataforma.
+enum WallState {
+	NONE,
+	WALL_SLIDE,
+	MANTLING,
+}
 
 
 # -----------------------------------------------------------------------------
@@ -103,6 +120,21 @@ signal ammo_changed(current_ammo: int, magazine_size: int, reloading: bool)
 ## Velocidad máxima de caída (m/s) al deslizarse pegado a una pared.
 ## Un valor bajo hace que la caída sea lenta, como si el personaje se agarrara.
 @export var wall_slide_speed: float = 2.2
+
+## Distancia extra (m) por delante de la cápsula para detectar paredes/bordes
+## al intentar subir.
+@export var ledge_probe_distance: float = 0.45
+
+## Profundidad (m) hacia dentro de la plataforma para buscar la superficie
+## superior del borde al trepar.
+@export var ledge_surface_inset: float = 0.25
+
+## Duración (s) de la transición suave al trepar encima de la plataforma.
+@export var mantle_duration: float = 0.28
+
+## Tiempo (s) tras perder contacto con una pared en el que Salto o Acción
+## todavía permiten trepar o ejecutar un wall jump (perdona pulsaciones tardías).
+@export var wall_coyote_time: float = 0.10
 
 ## Tiempo (s) después de salir de una plataforma en el que todavía se puede
 ## saltar. Se conoce como "coyote time" y perdona pulsaciones tardías.
@@ -178,12 +210,31 @@ var _touch_sprint: bool = false
 ## Indica si el botón táctil AGACHARSE está siendo pulsado.
 var _touch_crouch: bool = false
 
-## Petición de wall jump hecha con el botón táctil. Se consume en el
-## siguiente paso de física, igual que _jump_requested.
-var _wall_jump_requested: bool = false
+## Petición de acción contextual (wall jump y acciones futuras) hecha con el
+## botón táctil. Se consume en el siguiente paso de física, igual que
+## _jump_requested.
+var _action_requested: bool = false
 
 ## Estado actual de agachado.
 var _is_crouching: bool = false
+
+## Estado actual de interacción con paredes/bordes (ver enum WallState).
+var _wall_state: WallState = WallState.NONE
+
+## Normal horizontal de la última pared/borde válido (apunta hacia el jugador).
+var _wall_normal: Vector3 = Vector3.ZERO
+
+## Tiempo restante en el que Salto o Acción todavía permiten interactuar con la
+## pared tras despegarse ligeramente de ella.
+var _wall_coyote_timer: float = 0.0
+
+## Buffer breve para recordar una pulsación de Acción justo antes de tocar pared.
+var _action_buffer_timer: float = 0.0
+
+## Posiciones y progreso para trepar encima de una plataforma.
+var _mantle_start_pos: Vector3 = Vector3.ZERO
+var _mantle_target_pos: Vector3 = Vector3.ZERO
+var _mantle_progress: float = 0.0
 
 ## Tiempo restante de "coyote time" y de "jump buffer".
 var _coyote_timer: float = 0.0
@@ -327,6 +378,21 @@ func is_reloading() -> bool:
 	return _is_reloading
 
 
+## Devuelve el estado actual de interacción con paredes (enum WallState).
+func get_wall_state() -> WallState:
+	return _wall_state
+
+
+## Indica si el jugador está trepando encima de una plataforma.
+func is_mantling() -> bool:
+	return _wall_state == WallState.MANTLING
+
+
+## Indica si el jugador está pegado/deslizándose en una pared en el aire.
+func is_wall_sliding() -> bool:
+	return _wall_state == WallState.WALL_SLIDE
+
+
 ## Aplica daño al jugador. La llaman los enemigos al tocarlo.
 ## "from_position" es el punto del enemigo y sirve para calcular el empuje.
 func take_damage(amount: int, from_position: Vector3 = Vector3.ZERO) -> void:
@@ -342,6 +408,7 @@ func take_damage(amount: int, from_position: Vector3 = Vector3.ZERO) -> void:
 		return
 
 	_invulnerability_timer = invulnerability_time
+	_reset_wall_state()
 	_apply_damage_knockback(from_position)
 
 
@@ -371,6 +438,7 @@ func _apply_damage_knockback(from_position: Vector3) -> void:
 ## Reaparece en el punto inicial con la vida completa y un breve margen de
 ## invulnerabilidad para no morir encadenado si hay enemigos cerca.
 func _respawn() -> void:
+	_reset_wall_state()
 	global_position = _spawn_position
 	velocity = Vector3.ZERO
 	_health = max_health
@@ -378,8 +446,8 @@ func _respawn() -> void:
 	health_changed.emit(_health, max_health)
 
 
-## Solicita un salto desde los controles táctiles. La llama mobile_controls.gd
-## mediante call_group("player", "request_jump") al pulsar el botón SALTO.
+## Solicita un salto (o trepar si está colgado de un borde) desde los controles
+## táctiles. La llama mobile_controls.gd al pulsar el botón SALTO.
 func request_jump() -> void:
 	_jump_requested = true
 
@@ -390,10 +458,15 @@ func set_touch_sprint(pressed: bool) -> void:
 	_touch_sprint = pressed
 
 
-## Solicita un wall jump desde los controles táctiles. La petición solo se
-## aplica si en ese momento el jugador está pegado a una pared en el aire.
+## Solicita el botón de Acción contextual desde los controles táctiles (wall
+## jump desde pared alta o borde, e interacciones futuras).
+func request_action() -> void:
+	_action_requested = true
+
+
+## Alias mantenido por compatibilidad con escenas o llamadas previas.
 func request_wall_jump() -> void:
-	_wall_jump_requested = true
+	request_action()
 
 
 ## Activa o desactiva el agachado desde el botón táctil. Se mantiene agachado
@@ -501,8 +574,9 @@ func _actualizar_recarga(delta: float) -> void:
 ## "delta" son los segundos transcurridos desde el paso anterior; multiplicar
 ## por delta hace que el movimiento no dependa de los FPS.
 func _physics_process(delta: float) -> void:
-	# La invulnerabilidad se agota con el tiempo.
+	# La invulnerabilidad y el margen de pared se agotan con el tiempo.
 	_invulnerability_timer = maxf(_invulnerability_timer - delta, 0.0)
+	_wall_coyote_timer = maxf(_wall_coyote_timer - delta, 0.0)
 
 	# Temporizadores del arma: cadencia de disparo y recarga en curso.
 	_fire_timer = maxf(_fire_timer - delta, 0.0)
@@ -513,62 +587,103 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("reload"):
 		_iniciar_recarga()
 
+	# Lectura unificada de entradas de Salto, Acción contextual y Agacharse.
+	# Las peticiones táctiles se consumen enseguida para no repetirse.
+	var wants_jump := Input.is_action_just_pressed("jump") or _jump_requested
+	var wants_action := (
+		Input.is_action_just_pressed("wall_jump")
+		or (InputMap.has_action("action") and Input.is_action_just_pressed("action"))
+		or _action_requested)
+	var wants_crouch := Input.is_action_pressed("crouch") or _touch_crouch
+	_jump_requested = false
+	_action_requested = false
+
+	# =========================================================================
+	# 0) TREPADO EN CURSO (MANTLING)
+	# =========================================================================
+	if _wall_state == WallState.MANTLING:
+		_update_mantle(delta)
+		_update_animation()
+		return
+
 	# =========================================================================
 	# 1) AGACHARSE
 	# =========================================================================
 	# Se combinan el teclado (Ctrl) y el botón táctil. Mientras se mantiene
 	# pulsado, el jugador se agacha; al soltarlo, se levanta si hay espacio.
-	var wants_crouch := Input.is_action_pressed("crouch") or _touch_crouch
 	if wants_crouch and not _is_crouching:
 		_set_crouching(true)
 	elif not wants_crouch and _is_crouching and _can_stand():
 		_set_crouching(false)
 
 	# =========================================================================
-	# 2) GRAVEDAD, SALTO Y WALL JUMP
+	# 2) GRAVEDAD, SALTO, TREPAR Y WALL JUMP
 	# =========================================================================
-	# is_on_floor() devuelve true si el cuerpo está apoyado sobre el suelo.
-	# Se combinan el teclado y el botón táctil: basta con que cualquiera de los
-	# dos pida el salto. Las peticiones táctiles se borran enseguida para que
-	# no se repitan en los siguientes pasos de física.
-	var wants_jump := Input.is_action_just_pressed("jump") or _jump_requested
-	var wants_wall_jump := (
-		Input.is_action_just_pressed("wall_jump") or _wall_jump_requested)
-	_jump_requested = false
-	_wall_jump_requested = false
-
 	# "Coyote time": al estar en el suelo se recarga el margen para saltar;
 	# en el aire se va agotando. Permite saltar poco después de dejar el borde.
 	if is_on_floor():
 		_coyote_timer = coyote_time
+		_wall_coyote_timer = 0.0
+		_set_wall_state(WallState.NONE)
 	else:
 		_coyote_timer = maxf(_coyote_timer - delta, 0.0)
 
-	# "Jump buffer": recuerda durante un instante que se pulsó salto, de modo
-	# que si el jugador aterriza justo después, el salto no se pierde.
+	# "Jump buffer" y "Action buffer": recuerdan durante un instante la
+	# pulsación por si el jugador toca suelo o pared justo en el siguiente paso.
 	if wants_jump:
 		_jump_buffer_timer = jump_buffer_time
 	else:
 		_jump_buffer_timer = maxf(_jump_buffer_timer - delta, 0.0)
 
-	# ¿Está en el aire y tocando una pared? is_on_wall() se actualiza en
-	# move_and_slide(), así que aquí se usa el estado del paso anterior.
-	var on_wall := not is_on_floor() and is_on_wall()
+	if wants_action:
+		_action_buffer_timer = jump_buffer_time
+	else:
+		_action_buffer_timer = maxf(_action_buffer_timer - delta, 0.0)
 
-	if on_wall and (wants_wall_jump or _jump_buffer_timer > 0.0):
-		# Wall jump: impulso vertical y empuje horizontal alejándose de la pared.
-		_perform_wall_jump()
+	var performed_wall_jump := false
+	var on_wall_air := (
+		not is_on_floor()
+		and (_wall_state == WallState.WALL_SLIDE or is_on_wall() or _wall_coyote_timer > 0.0))
+
+	if is_on_floor() and _action_buffer_timer > 0.0 and is_on_wall():
+		# Desde el suelo pegado a una pared baja alcanzable, Acción intenta
+		# subir directamente si hay espacio libre encima.
+		var floor_wall_normal := _get_horizontal_wall_normal()
+		if floor_wall_normal.length_squared() > 0.001 and _try_mantle_from_wall(floor_wall_normal):
+			_action_buffer_timer = 0.0
+			_update_mantle(delta)
+			_update_animation()
+			return
+
+	if on_wall_air and (_action_buffer_timer > 0.0 or _jump_buffer_timer > 0.0):
+		# En el aire contra una pared: SOLO al oprimir Acción o Salto intenta
+		# subir si hay borde libre encima; si no puede subir, hace wall jump.
+		var active_normal := _get_horizontal_wall_normal()
+		if active_normal.length_squared() < 0.001:
+			active_normal = _wall_normal
+
+		if active_normal.length_squared() > 0.001 and _try_mantle_from_wall(active_normal):
+			_action_buffer_timer = 0.0
+			_jump_buffer_timer = 0.0
+			_update_mantle(delta)
+			_update_animation()
+			return
+
+		_perform_wall_jump(active_normal)
+		_set_wall_state(WallState.NONE)
+		_wall_coyote_timer = 0.0
+		_action_buffer_timer = 0.0
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
+		performed_wall_jump = true
 	elif is_on_floor():
-		# Salto normal desde el suelo si hay una pulsación pendiente.
+		# Salto normal desde el suelo.
 		if _jump_buffer_timer > 0.0:
 			velocity.y = jump_velocity
 			_jump_buffer_timer = 0.0
 			_coyote_timer = 0.0
 	elif _jump_buffer_timer > 0.0 and _coyote_timer > 0.0:
-		# Salto dentro del margen de coyote time: el jugador acaba de dejar
-		# el borde de una plataforma y todavía puede saltar.
+		# Salto dentro del margen de coyote time tras dejar una plataforma.
 		velocity.y = jump_velocity
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
@@ -576,9 +691,9 @@ func _physics_process(delta: float) -> void:
 		# Gravedad normal en el aire.
 		velocity.y -= _gravity * delta
 
-		# Deslizamiento por pared: si cae pegado a una pared, se limita la
-		# velocidad de caída para dar tiempo a preparar el wall jump.
-		if on_wall and velocity.y < 0.0:
+		# Deslizamiento por pared: frena ligeramente la caída mientras se toca
+		# una pared sin colgarse automáticamente.
+		if _wall_state == WallState.WALL_SLIDE and velocity.y < 0.0:
 			velocity.y = maxf(velocity.y, -wall_slide_speed)
 
 	# =========================================================================
@@ -654,14 +769,21 @@ func _physics_process(delta: float) -> void:
 	# move_toward() acerca un valor a otro sin pasarse, como máximo la cantidad
 	# indicada. Así la velocidad cambia de forma progresiva (aceleración) y
 	# también se detiene suavemente al soltar las teclas (desaceleración).
-	# Solo se modifican X y Z: la componente Y la controla la gravedad/salto.
-	velocity.x = move_toward(velocity.x, target_velocity.x, current_acceleration * delta)
-	velocity.z = move_toward(velocity.z, target_velocity.z, current_acceleration * delta)
+	# Solo se modifican X y Z si no se acaba de disparar un wall jump en este
+	# mismo paso de física (para no recortar el impulso inicial hacia fuera).
+	if not performed_wall_jump:
+		velocity.x = move_toward(velocity.x, target_velocity.x, current_acceleration * delta)
+		velocity.z = move_toward(velocity.z, target_velocity.z, current_acceleration * delta)
 
 	# move_and_slide() aplica "velocity" al cuerpo teniendo en cuenta las
 	# colisiones del escenario y deslizando por las superficies. Además
-	# actualiza internamente el estado de suelo (is_on_floor()).
+	# actualiza internamente el estado de suelo (is_on_floor()) y pared (is_on_wall()).
 	move_and_slide()
+
+	# =========================================================================
+	# 4.5) DETECCIÓN DE CONTACTO CON PARED EN EL AIRE
+	# =========================================================================
+	_update_wall_interaction_state()
 
 	# =========================================================================
 	# 5) REAPARICIÓN SI SE CAE DEL MAPA
@@ -750,11 +872,15 @@ func _can_stand() -> bool:
 	return hits.is_empty()
 
 
-## Aplica el impulso del wall jump usando la normal de la pared tocada.
-## get_wall_normal() apunta desde la pared hacia el jugador.
-func _perform_wall_jump() -> void:
-	var wall_normal := get_wall_normal()
+## Aplica el impulso del wall jump usando una normal horizontal de pared.
+## Si no se pasa una normal válida, se usa get_wall_normal().
+func _perform_wall_jump(preferred_normal: Vector3 = Vector3.ZERO) -> void:
+	var wall_normal := preferred_normal
 	wall_normal.y = 0.0
+
+	if wall_normal.length_squared() < 0.001:
+		wall_normal = get_wall_normal()
+		wall_normal.y = 0.0
 
 	# Respaldo por si la normal no es horizontal (esquinas o rampas).
 	if wall_normal.length_squared() < 0.001:
@@ -770,12 +896,218 @@ func _perform_wall_jump() -> void:
 	rotation.y = atan2(-wall_normal.x, -wall_normal.z)
 
 
+# -----------------------------------------------------------------------------
+# DETECCIÓN DE PARED Y TREPADO (MANTLE) BAJO DEMANDA
+# -----------------------------------------------------------------------------
+
+## Actualiza el estado de pared y avisa mediante señal solo si cambió.
+func _set_wall_state(new_state: WallState) -> void:
+	if _wall_state == new_state:
+		return
+	_wall_state = new_state
+	wall_state_changed.emit(int(new_state))
+
+
+## Limpia el estado de pared/trepado (por ejemplo al recibir daño o reaparecer).
+func _reset_wall_state() -> void:
+	_set_wall_state(WallState.NONE)
+	_wall_normal = Vector3.ZERO
+	_wall_coyote_timer = 0.0
+	_action_buffer_timer = 0.0
+	_mantle_progress = 0.0
+
+
+## Tras move_and_slide(), registra si el jugador está tocando una pared en el
+## aire (WALL_SLIDE) sin colgarse automáticamente de ningún borde.
+func _update_wall_interaction_state() -> void:
+	if is_on_floor():
+		_set_wall_state(WallState.NONE)
+		_wall_coyote_timer = 0.0
+		return
+
+	var horizontal_normal := _get_horizontal_wall_normal()
+	if horizontal_normal.length_squared() < 0.001:
+		if _wall_state == WallState.WALL_SLIDE:
+			_set_wall_state(WallState.NONE)
+		return
+
+	_wall_normal = horizontal_normal
+	_wall_coyote_timer = wall_coyote_time
+	_set_wall_state(WallState.WALL_SLIDE)
+
+
+## Devuelve la normal horizontal de la pared actual (o Vector3.ZERO si no es
+## una pared suficientemente vertical).
+func _get_horizontal_wall_normal() -> Vector3:
+	if not is_on_wall():
+		return Vector3.ZERO
+	var raw_normal := get_wall_normal()
+	var horizontal_normal := Vector3(raw_normal.x, 0.0, raw_normal.z)
+	if absf(raw_normal.y) > 0.35 or horizontal_normal.length_squared() < 0.001:
+		return Vector3.ZERO
+	return horizontal_normal.normalized()
+
+
+## Evalúa si hay un borde trepable frente a la pared tocada. Devuelve un
+## diccionario con "valid" = true, "normal" y "stand_pos".
+func _detect_ledge(wall_normal: Vector3, min_height_ratio: float) -> Dictionary:
+	var space_state := get_world_3d().direct_space_state
+	var exclude: Array[RID] = [get_rid()]
+	var into_wall := -wall_normal
+	var radius := _capsule.radius if _capsule else 0.5
+	var full_height := _stand_height if _stand_height > 0.0 else 2.2
+
+	# 1) Rayo a altura del pecho/cintura: confirma la pared justo delante.
+	var wall_ray_from := global_position + Vector3.UP * (full_height * 0.50)
+	var wall_ray_to := wall_ray_from + into_wall * (radius + ledge_probe_distance)
+	var wall_query := PhysicsRayQueryParameters3D.create(wall_ray_from, wall_ray_to, collision_mask)
+	wall_query.exclude = exclude
+	var wall_hit := space_state.intersect_ray(wall_query)
+	if wall_hit.is_empty():
+		return {"valid": false}
+
+	var hit_normal: Vector3 = wall_hit["normal"]
+	if absf(hit_normal.y) > 0.35:
+		return {"valid": false}
+	var clean_normal := Vector3(hit_normal.x, 0.0, hit_normal.z).normalized()
+	if clean_normal.length_squared() < 0.001:
+		clean_normal = wall_normal
+	into_wall = -clean_normal
+
+	# 2) Rayo por encima de la cabeza: si golpea algo, es una pared alta (NO borde).
+	var head_y := global_position.y + full_height + 0.10
+	var head_ray_from := Vector3(global_position.x, head_y, global_position.z)
+	var head_ray_to := head_ray_from + into_wall * (radius + ledge_probe_distance + ledge_surface_inset)
+	var head_query := PhysicsRayQueryParameters3D.create(head_ray_from, head_ray_to, collision_mask)
+	head_query.exclude = exclude
+	if not space_state.intersect_ray(head_query).is_empty():
+		return {"valid": false}
+
+	# 3) Rayo descendente sobre el borde para hallar la altura exacta de la plataforma.
+	var wall_hit_pos: Vector3 = wall_hit["position"]
+	var top_probe_xz := Vector3(wall_hit_pos.x, 0.0, wall_hit_pos.z) + into_wall * ledge_surface_inset
+	var top_from := Vector3(top_probe_xz.x, head_y + 0.10, top_probe_xz.z)
+	var top_to := Vector3(top_probe_xz.x, global_position.y + full_height * (min_height_ratio * 0.8), top_probe_xz.z)
+	var top_query := PhysicsRayQueryParameters3D.create(top_from, top_to, collision_mask)
+	top_query.exclude = exclude
+	var top_hit := space_state.intersect_ray(top_query)
+	if top_hit.is_empty():
+		return {"valid": false}
+
+	var top_normal: Vector3 = top_hit["normal"]
+	if top_normal.y < 0.7:
+		return {"valid": false}
+
+	var ledge_top_y: float = (top_hit["position"] as Vector3).y
+	var relative_top := ledge_top_y - global_position.y
+	if relative_top < full_height * min_height_ratio or relative_top > full_height + 0.20:
+		return {"valid": false}
+
+	# 4) Comprueba que el jugador quepa de pie encima de la plataforma al trepar.
+	var stand_pos := Vector3(
+		wall_hit_pos.x + into_wall.x * (radius + 0.14),
+		ledge_top_y + 0.02,
+		wall_hit_pos.z + into_wall.z * (radius + 0.14))
+	if not _has_standing_space_at(stand_pos):
+		return {"valid": false}
+
+	return {
+		"valid": true,
+		"normal": clean_normal,
+		"stand_pos": stand_pos,
+	}
+
+
+## Intenta subir directamente a la pared actual cuando el jugador pulsa Salto
+## o Acción. Devuelve true si había un borde alcanzable y empezó a trepar.
+func _try_mantle_from_wall(wall_normal: Vector3) -> bool:
+	var ledge := _detect_ledge(wall_normal, 0.25)
+	if not bool(ledge.get("valid", false)):
+		return false
+
+	var clean_normal: Vector3 = ledge["normal"]
+	var into_wall := -clean_normal
+	_wall_normal = clean_normal
+	rotation.y = atan2(-into_wall.x, -into_wall.z)
+	_start_mantle(ledge["stand_pos"])
+	return true
+
+
+## Comprueba si la cápsula de pie cabe en una posición destino del mundo.
+func _has_standing_space_at(foot_position: Vector3) -> bool:
+	if _capsule == null:
+		return true
+
+	var margin := 0.08
+	var test_capsule := CapsuleShape3D.new()
+	test_capsule.radius = maxf(_capsule.radius * 0.9, 0.1)
+	test_capsule.height = maxf(_stand_height - margin, test_capsule.radius * 2.0 + 0.01)
+
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = test_capsule
+	query.collision_mask = collision_mask
+	var exclude: Array[RID] = [get_rid()]
+	query.exclude = exclude
+	query.transform = Transform3D(
+		Basis.IDENTITY,
+		foot_position + Vector3.UP * (_stand_shape_y + margin * 0.5))
+
+	var hits := get_world_3d().direct_space_state.intersect_shape(query, 1)
+	return hits.is_empty()
+
+
+## Inicia el trepado (mantle) hacia la parte superior de la plataforma.
+func _start_mantle(target_pos: Vector3) -> void:
+	if _is_crouching:
+		_set_crouching(false)
+
+	_mantle_start_pos = global_position
+	_mantle_target_pos = target_pos
+	_mantle_progress = 0.0
+	velocity = Vector3.ZERO
+	_jump_buffer_timer = 0.0
+	_action_buffer_timer = 0.0
+	_coyote_timer = 0.0
+	_wall_coyote_timer = 0.0
+	_set_wall_state(WallState.MANTLING)
+
+
+## Avanza el trepado en dos fases suaves: primero sube verticalmente para librar
+## la arista y después avanza hacia encima de la plataforma (sin impulso atrás).
+func _update_mantle(delta: float) -> void:
+	_mantle_progress = minf(_mantle_progress + delta / maxf(mantle_duration, 0.01), 1.0)
+	var mid_pos := Vector3(
+		_mantle_start_pos.x,
+		_mantle_target_pos.y + 0.05,
+		_mantle_start_pos.z)
+
+	const VERTICAL_PHASE := 0.55
+	if _mantle_progress < VERTICAL_PHASE:
+		var t := smoothstep(0.0, 1.0, _mantle_progress / VERTICAL_PHASE)
+		global_position = _mantle_start_pos.lerp(mid_pos, t)
+	else:
+		var t := smoothstep(0.0, 1.0, (_mantle_progress - VERTICAL_PHASE) / (1.0 - VERTICAL_PHASE))
+		global_position = mid_pos.lerp(_mantle_target_pos, t)
+
+	velocity = Vector3.ZERO
+
+	if _mantle_progress >= 1.0:
+		global_position = _mantle_target_pos
+		_set_wall_state(WallState.NONE)
+
+
 ## Reproduce la animación que corresponda: caminar agachado mientras el
 ## jugador se desplaza agachado, la pose de agachado cuando está quieto, o la
 ## de caminar normal cuando está de pie. Ajusta la velocidad de la animación
 ## al movimiento real del jugador.
 func _update_animation() -> void:
 	if _animation_player == null:
+		return
+
+	# Mientras está trepando se pausa la caminata.
+	if _wall_state == WallState.MANTLING:
+		if _animation_player.is_playing():
+			_animation_player.pause()
 		return
 
 	# Velocidad horizontal real (sin contar la caída/salto).
