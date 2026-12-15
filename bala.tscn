@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://bala.gd" id="1_bala"]
 [ext_resource type="PackedScene" path="res://bala(MgF3 .tscn" id="2_modelo"]
+[ext_resource type="Texture2D" path="res://bala de rastro(NEW).png" id="3_rastro"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_brillo"]
 shading_mode = 0
@@ -12,18 +13,54 @@ emission_energy_multiplier = 3.0
 
 [sub_resource type="SphereMesh" id="Mesh_brillo"]
 material = SubResource("Mat_brillo")
-radius = 0.045
-height = 0.09
+radius = 0.032
+height = 0.064
+
+[sub_resource type="StandardMaterial3D" id="Mat_rastro"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 0.9, 0.5, 0.9)
+albedo_texture = ExtResource("3_rastro")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="Mesh_rastro"]
+material = SubResource("Mat_rastro")
+size = Vector2(0.14, 0.06)
+
+[sub_resource type="Curve" id="Curve_rastro"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Grad_rastro"]
+colors = PackedColorArray(1, 0.94, 0.55, 0.95, 1, 0.45, 0.1, 0)
 
 [node name="Bala" type="Node3D"]
 script = ExtResource("1_bala")
 
 [node name="Modelo" type="Node3D" parent="."]
 rotation = Vector3(0, 1.5707964, 0)
-scale = Vector3(0.9, 0.9, 0.9)
+scale = Vector3(0.55, 0.55, 0.55)
 
 [node name="BalaModelo" parent="Modelo" instance=ExtResource("2_modelo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.73775, 0)
 
 [node name="Brillo" type="MeshInstance3D" parent="."]
 mesh = SubResource("Mesh_brillo")
+
+[node name="Rastro" type="CPUParticles3D" parent="."]
+amount = 16
+lifetime = 0.16
+mesh = SubResource("Mesh_rastro")
+direction = Vector3(0, 0, 1)
+spread = 4.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.1
+initial_velocity_max = 0.4
+scale_amount_min = 0.45
+scale_amount_max = 0.85
+scale_amount_curve = SubResource("Curve_rastro")
+color_ramp = SubResource("Grad_rastro")

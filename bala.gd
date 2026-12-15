@@ -96,7 +96,26 @@ func _physics_process(delta: float) -> void:
 		if cuerpo and cuerpo.has_method("take_damage"):
 			cuerpo.call("take_damage", damage)
 
+		_liberar_rastro()
 		queue_free()
 		return
 
 	global_position = to
+
+
+## Separa el rastro de partículas antes de eliminar la bala para que la estela
+## se desvanezca suavemente en lugar de desaparecer de golpe al impactar.
+func _liberar_rastro() -> void:
+	var rastro := get_node_or_null("Rastro") as CPUParticles3D
+	if rastro == null:
+		return
+	var padre := get_parent()
+	if padre == null:
+		return
+
+	var pos_global := rastro.global_transform
+	remove_child(rastro)
+	padre.add_child(rastro)
+	rastro.global_transform = pos_global
+	rastro.emitting = false
+	get_tree().create_timer(rastro.lifetime + 0.05).timeout.connect(rastro.queue_free)

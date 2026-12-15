@@ -159,11 +159,11 @@ enum WallState {
 ## Fuerza con la que el jugador sale despedido al recibir daño.
 @export var damage_knockback: float = 6.0
 
-## Balas que caben en el cargador antes de tener que recargar.
-@export var magazine_size: int = 12
+## Balas que caben en el cargador antes de tener que recargar (tipo metralleta).
+@export var magazine_size: int = 40
 
-## Tiempo mínimo (s) entre disparos seguidos.
-@export var fire_cooldown: float = 0.35
+## Tiempo mínimo (s) entre disparos seguidos (cadencia rápida de metralleta).
+@export var fire_cooldown: float = 0.11
 
 ## Tiempo (s) que tarda en recargar el cargador.
 @export var reload_time: float = 1.8
@@ -190,6 +190,9 @@ enum WallState {
 ## final que tiene en el AnimationPlayer).
 const WALK_ANIMATION := "caminar "
 
+## Nombre exacto de la animación de correr del modelo.
+const RUN_ANIMATION := "correr"
+
 ## Nombre exacto de la animación de agacharse del modelo. En el AnimationPlayer
 ## la biblioteca la guarda con la clave "agacharse1".
 const CROUCH_ANIMATION := "agacharse1"
@@ -201,11 +204,17 @@ const CROUCH_WALK_ANIMATION := "agacharse(caminar)"
 ## Nombre exacto de la pose sosteniendo el arma en el AnimationPlayer.
 const HOLD_WEAPON_ANIMATION := "agarrando arma"
 
+## Nombre exacto de la animación de recarga del arma MgF3.
+const RELOAD_ANIMATION := "Recarga de MgF3"
+
 ## Nombre de la acción de entrada para sacar/guardar el arma.
 const TOGGLE_WEAPON_ACTION := "toggle_weapon"
 
 ## Escena de la bala que se instancia al disparar.
 const BULLET_SCENE := preload("res://bala.tscn")
+
+## Textura usada para las partículas del rastro y destello al disparar.
+const BULLET_TRAIL_TEXTURE := preload("res://bala de rastro(NEW).png")
 
 
 # -----------------------------------------------------------------------------
@@ -288,17 +297,42 @@ var _has_crouch_animation: bool = false
 ## Indica si el modelo trae la animación de caminar agachado.
 var _has_crouch_walk_animation: bool = false
 
+## Indica si el modelo trae la animación dedicada de correr.
+var _has_run_animation: bool = false
+
 ## Indica si el modelo trae la animación/pose sosteniendo el arma.
 var _has_hold_weapon_animation: bool = false
+
+## Indica si el modelo trae la animación de recarga del MgF3.
+var _has_reload_animation: bool = false
 
 ## Estado actual del arma (false = modo sin arma, true = arma equipada).
 var _weapon_equipped: bool = false
 
-## Nodo visual del arma dentro del modelo del personaje (Mgf3).
+## Nodo visual del arma dentro del modelo del personaje (Mgf3), sus piezas
+## móviles y el punto real de salida en la punta del cañón.
 var _weapon_node: Node3D = null
+var _weapon_mag_node: Node3D = null
+var _weapon_bolt_node: Node3D = null
+var _spare_mag_node: Node3D = null
+var _muzzle_point: Node3D = null
+
+## Transformaciones de reposo de las piezas del arma para restaurarlas siempre
+## tras terminar o cancelar una recarga (evita que el cargador quede en el pie).
+var _weapon_mag_rest_transform: Transform3D = Transform3D.IDENTITY
+var _weapon_bolt_rest_transform: Transform3D = Transform3D.IDENTITY
+var _spare_mag_rest_transform: Transform3D = Transform3D.IDENTITY
 
 ## Petición de sacar/guardar arma hecha desde los controles táctiles.
 var _toggle_weapon_requested: bool = false
+
+## True en móvil o con emulación táctil activa. Evita que tocar la pantalla
+## dispare el arma por el clic izquierdo simulado.
+var _is_touch_device: bool = false
+
+## True mientras se mantiene pulsado el clic izquierdo del ratón en escritorio
+## sobre el juego (no sobre la interfaz).
+var _mouse_shoot_held: bool = false
 
 ## Munición del cargador y temporizadores de disparo/recarga.
 var _current_ammo: int = 0
@@ -362,6 +396,15 @@ func _ready() -> void:
 		if crouch_walk:
 			crouch_walk.loop_mode = Animation.LOOP_LINEAR
 
+	# La animación de correr es un ciclo continuo al mantener Shift o CORRER.
+	_has_run_animation = (
+		_animation_player != null
+		and _animation_player.has_animation(RUN_ANIMATION))
+	if _has_run_animation:
+		var run_anim := _animation_player.get_animation(RUN_ANIMATION)
+		if run_anim:
+			run_anim.loop_mode = Animation.LOOP_LINEAR
+
 	# La pose sosteniendo el arma se muestra cuando está quieto con el arma sacada.
 	_has_hold_weapon_animation = (
 		_animation_player != null
@@ -371,8 +414,52 @@ func _ready() -> void:
 		if hold_weapon:
 			hold_weapon.loop_mode = Animation.LOOP_NONE
 
-	# Se busca el nodo visual del arma (Mgf3) dentro del modelo del personaje.
+	# La animación de recarga del MgF3 se reproduce una vez por recarga.
+	_has_reload_animation = (
+		_animation_player != null
+		and _animation_player.has_animation(RELOAD_ANIMATION))
+	if _has_reload_animation:
+		var reload_anim := _animation_player.get_animation(RELOAD_ANIMATION)
+		if reload_anim:
+			reload_anim.loop_mode = Animation.LOOP_NONE
+
+	# Se buscan el arma (Mgf3), sus piezas y el punto exacto de la boca del cañón.
 	_weapon_node = find_child("Mgf3", true, false) as Node3D
+	if _weapon_node:
+		_weapon_mag_node = _weapon_node.get_node_or_null("cargador") as Node3D
+		if _weapon_mag_node:
+			_weapon_mag_rest_transform = _weapon_mag_node.transform
+		_weapon_bolt_node = _weapon_node.get_node_or_null("casquete") as Node3D
+		if _weapon_bolt_node:
+			_weapon_bolt_rest_transform = _weapon_bolt_node.transform
+
+		# Crea un marcador en la punta real del cañón 3D para que balas y
+		# partículas salgan siempre del arma (incluso agachado o en movimiento).
+		var canon := _weapon_node.get_node_or_null("cañon de cilindro") as Node3D
+		if canon:
+			var punta_real := Marker3D.new()
+			punta_real.name = "PuntaReal"
+			# En cañon.tscn la malla del cañón está en y=0.492 y su extremo
+			# delantero apunta hacia +Z local del nodo "cañon de cilindro".
+			punta_real.position = Vector3(0.0, 0.492, 0.08)
+			canon.add_child(punta_real)
+			_muzzle_point = punta_real
+
+	if _muzzle_point == null:
+		_muzzle_point = get_node_or_null("ArmaMano/Punta") as Node3D
+
+	_spare_mag_node = find_child("cargador escondido", true, false) as Node3D
+	if _spare_mag_node:
+		_spare_mag_rest_transform = _spare_mag_node.transform
+		_spare_mag_node.visible = false
+
+	# Detección de dispositivo táctil (igual que camara.gd) para evitar que los
+	# toques de pantalla disparen mediante el clic izquierdo emulado.
+	_is_touch_device = (
+		OS.has_feature("mobile")
+		or DisplayServer.is_touchscreen_available()
+		or bool(ProjectSettings.get_setting(
+			"input_devices/pointing/emulate_touch_from_mouse", false)))
 
 	# Se asegura que exista la acción de teclado "toggle_weapon" (Q y 1 por defecto)
 	# sin sobrescribir la configuración personalizada si ya existe en InputMap.
@@ -584,44 +671,121 @@ func _intentar_disparar() -> void:
 		return
 
 	# Punto al que apunta la mira: rayo desde la cámara por el centro de la
-	# pantalla. Así la bala viaja hacia donde se apunta de verdad, no solo
-	# hacia delante en horizontal.
+	# pantalla. Si el impacto queda detrás del personaje (por ejemplo un muro
+	# entre la cámara y el jugador), se usa un punto lejano al frente.
+	var cam_forward := -camara.global_transform.basis.z
 	var punto_mira: Vector3
 	if camara.has_method("get_aim_point"):
 		punto_mira = camara.call("get_aim_point")
 	else:
-		punto_mira = camara.global_position - camara.global_transform.basis.z * 100.0
+		punto_mira = camara.global_position + cam_forward * 100.0
 
-	# La bala nace en la punta del arma. Si el arma no existe, se usa el pecho.
-	var punta := get_node_or_null("ArmaMano/Punta") as Node3D
-	var origen: Vector3
-	if punta:
-		origen = punta.global_position
-	else:
-		origen = global_position + Vector3(0, 1.0, 0)
+	var desde_pecho := global_position + Vector3(0.0, 1.35, 0.0)
+	if (punto_mira - desde_pecho).dot(cam_forward) <= 0.5:
+		punto_mira = camara.global_position + cam_forward * 100.0
 
-	var direccion := punto_mira - origen
-	if direccion.length_squared() < 0.0001:
-		return
-	direccion = direccion.normalized()
-
-	# El cuerpo gira solo en horizontal hacia el punto de mira.
-	var plana := Vector3(direccion.x, 0.0, direccion.z)
+	# Se gira primero el personaje hacia el punto de mira para que la boca del
+	# cañón quede alineada ANTES de leer su posición global.
+	var plana := punto_mira - global_position
+	plana.y = 0.0
 	if plana.length_squared() > 0.0001:
 		plana = plana.normalized()
 		rotation.y = atan2(-plana.x, -plana.z)
+
+	# La bala y las partículas nacen en la punta real del cañón 3D.
+	var origen := _obtener_punta_arma()
+	var direccion := punto_mira - origen
+	if direccion.length_squared() < 0.0001 or direccion.dot(cam_forward) <= 0.0:
+		direccion = cam_forward
+	direccion = direccion.normalized()
 
 	var bala := BULLET_SCENE.instantiate()
 	var raiz := get_tree().current_scene
 	if raiz == null:
 		raiz = get_parent()
 	raiz.add_child(bala)
+	if "damage" in bala:
+		bala.set("damage", bullet_damage)
 	if bala.has_method("configurar"):
 		bala.call("configurar", origen, direccion, self)
+	_emitir_particulas_disparo(raiz, origen, direccion)
 
 	_current_ammo -= 1
 	_fire_timer = fire_cooldown
 	ammo_changed.emit(_current_ammo, magazine_size, false)
+
+
+## Devuelve la posición global de la boca del cañón del arma 3D.
+func _obtener_punta_arma() -> Vector3:
+	if _muzzle_point and is_instance_valid(_muzzle_point):
+		return _muzzle_point.global_position
+	return global_position + Vector3(0.0, 1.35, 0.0) - global_transform.basis.z * 0.8
+
+
+## Genera un breve destello/chispas en la boca del cañón al disparar.
+func _emitir_particulas_disparo(raiz: Node, origen: Vector3, direccion: Vector3) -> void:
+	var particulas := CPUParticles3D.new()
+	particulas.one_shot = true
+	particulas.explosiveness = 0.95
+	particulas.amount = 7
+	particulas.lifetime = 0.11
+	particulas.direction = direccion
+	particulas.spread = 22.0
+	particulas.initial_velocity_min = 3.5
+	particulas.initial_velocity_max = 8.5
+	particulas.gravity = Vector3.ZERO
+	particulas.scale_amount_min = 0.35
+	particulas.scale_amount_max = 0.75
+
+	var curva := Curve.new()
+	curva.add_point(Vector2(0.0, 1.0))
+	curva.add_point(Vector2(1.0, 0.0))
+	particulas.scale_amount_curve = curva
+
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.albedo_texture = BULLET_TRAIL_TEXTURE
+	mat.albedo_color = Color(1.0, 0.9, 0.45, 0.95)
+	mat.vertex_color_use_as_albedo = true
+
+	var malla := QuadMesh.new()
+	malla.size = Vector2(0.14, 0.06)
+	malla.material = mat
+	particulas.mesh = malla
+
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([
+		Color(1.0, 0.96, 0.65, 1.0),
+		Color(1.0, 0.5, 0.1, 0.0),
+	])
+	particulas.color_ramp = grad
+
+	raiz.add_child(particulas)
+	particulas.global_position = origen
+	particulas.emitting = true
+	particulas.finished.connect(particulas.queue_free)
+
+
+## Libera el disparo de ratón aunque se suelte encima de un botón de la interfaz.
+func _input(event: InputEvent) -> void:
+	if (
+		event is InputEventMouseButton
+		and event.button_index == MOUSE_BUTTON_LEFT
+		and not event.pressed):
+		_mouse_shoot_held = false
+
+
+## Captura el clic izquierdo del ratón SOLO en escritorio (no en móvil ni en
+## emulación táctil) y SOLO cuando ningún botón/panel de interfaz consumió el clic.
+func _unhandled_input(event: InputEvent) -> void:
+	if _is_touch_device:
+		_mouse_shoot_held = false
+		return
+
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		_mouse_shoot_held = event.pressed
 
 
 ## Inicia una recarga si tiene el arma sacada, no hay una en curso y el
@@ -632,6 +796,10 @@ func _iniciar_recarga() -> void:
 
 	_is_reloading = true
 	_reload_timer = reload_time
+	_restaurar_piezas_arma()
+	if _spare_mag_node:
+		_spare_mag_node.visible = true
+	_play_reload_animation()
 	ammo_changed.emit(_current_ammo, magazine_size, true)
 
 
@@ -644,6 +812,9 @@ func _actualizar_recarga(delta: float) -> void:
 	if _reload_timer <= 0.0:
 		_is_reloading = false
 		_current_ammo = magazine_size
+		if _animation_player and _animation_player.current_animation == RELOAD_ANIMATION:
+			_restore_standing_pose()
+		_restaurar_piezas_arma()
 		ammo_changed.emit(_current_ammo, magazine_size, false)
 
 
@@ -888,9 +1059,13 @@ func _physics_process(delta: float) -> void:
 	# =========================================================================
 	# 6) DISPARO
 	# =========================================================================
-	# Solo se puede disparar cuando el arma está equipada. Mantener el clic
-	# izquierdo, F o el botón táctil dispara al ritmo de la cadencia.
-	if _weapon_equipped and (Input.is_action_pressed("shoot") or _touch_shoot):
+	# Solo se dispara con el arma equipada. En móvil/táctil únicamente dispara
+	# el botón DISPARAR (_touch_shoot) o la tecla F, nunca al tocar la pantalla.
+	var wants_shoot := (
+		_touch_shoot
+		or Input.is_physical_key_pressed(KEY_F)
+		or (not _is_touch_device and _mouse_shoot_held))
+	if _weapon_equipped and wants_shoot:
 		_intentar_disparar()
 
 	# =========================================================================
@@ -1202,6 +1377,12 @@ func _update_animation() -> void:
 			_animation_player.pause()
 		return
 
+	# Mientras está recargando el arma, la animación de recarga tiene prioridad.
+	if _is_reloading and _has_reload_animation:
+		if _animation_player.current_animation != RELOAD_ANIMATION:
+			_play_reload_animation()
+		return
+
 	# Velocidad horizontal real (sin contar la caída/salto).
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
 
@@ -1235,26 +1416,40 @@ func _update_animation() -> void:
 	var is_walking := is_on_floor() and horizontal_speed > animation_speed_threshold
 
 	if is_walking:
-		# Si aún no es la animación actual, se inicia. Si estaba pausada,
-		# play() sin argumentos la reanuda desde el fotograma donde quedó.
-		if _animation_player.current_animation != WALK_ANIMATION:
-			_animation_player.play(WALK_ANIMATION)
-		elif not _animation_player.is_playing():
-			_animation_player.play()
+		var is_sprinting := Input.is_action_pressed("sprint") or _touch_sprint
+		if is_sprinting and _has_run_animation:
+			# Al correr se reproduce el ciclo dedicado "correr".
+			if _animation_player.current_animation != RUN_ANIMATION:
+				_animation_player.play(RUN_ANIMATION)
+			elif not _animation_player.is_playing():
+				_animation_player.play()
 
-		# La animación se acelera con la velocidad real: sin arma o corriendo
-		# se mueve más rápido; con arma se acompaña el paso más pausado.
-		var max_walk_scale := maxf(unarmed_speed_multiplier, 1.0) * sprint_multiplier + 0.2
-		_animation_player.speed_scale = clampf(
-			horizontal_speed / speed, 0.5, max_walk_scale)
+			var run_base_speed := maxf(speed * sprint_multiplier, 0.01)
+			_animation_player.speed_scale = clampf(
+				horizontal_speed / run_base_speed, 0.65, 1.6)
+		else:
+			# Si aún no es la animación actual, se inicia. Si estaba pausada,
+			# play() sin argumentos la reanuda desde el fotograma donde quedó.
+			if _animation_player.current_animation != WALK_ANIMATION:
+				_animation_player.play(WALK_ANIMATION)
+			elif not _animation_player.is_playing():
+				_animation_player.play()
+
+			# La animación se acelera con la velocidad real: sin arma es más
+			# ágil; con arma se acompaña el paso más pausado.
+			var max_walk_scale := maxf(unarmed_speed_multiplier, 1.0) * sprint_multiplier + 0.2
+			_animation_player.speed_scale = clampf(
+				horizontal_speed / speed, 0.5, max_walk_scale)
 	elif _weapon_equipped and _has_hold_weapon_animation:
 		# Quieto con el arma sacada: muestra la pose sosteniendo el arma.
 		if _animation_player.current_animation != HOLD_WEAPON_ANIMATION:
 			_show_hold_weapon_pose()
 	else:
-		# Quieto sin arma (o en el aire): si venía de sostener el arma, vuelve
-		# a la pose relajada de pie; si caminaba, simplemente pausa.
-		if _animation_player.current_animation == HOLD_WEAPON_ANIMATION:
+		# Quieto sin arma (o en el aire): si venía de sostener el arma o correr,
+		# vuelve a la pose relajada de pie; si caminaba, simplemente pausa.
+		if (
+			_animation_player.current_animation == HOLD_WEAPON_ANIMATION
+			or _animation_player.current_animation == RUN_ANIMATION):
 			_restore_standing_pose()
 		elif _animation_player.is_playing():
 			_animation_player.pause()
@@ -1280,6 +1475,7 @@ func _apply_weapon_state() -> void:
 
 	if not _weapon_equipped:
 		_touch_shoot = false
+		_mouse_shoot_held = false
 		if _is_reloading:
 			_is_reloading = false
 			_reload_timer = 0.0
@@ -1291,7 +1487,35 @@ func _apply_weapon_state() -> void:
 		if horizontal_speed <= animation_speed_threshold:
 			_show_hold_weapon_pose()
 
+	_restaurar_piezas_arma()
 	weapon_equipped_changed.emit(_weapon_equipped)
+
+
+## Restaura las piezas móviles del arma (cargador principal, casquete y
+## cargador de repuesto) a su posición de reposo y visibilidad correcta.
+func _restaurar_piezas_arma() -> void:
+	if _weapon_mag_node:
+		_weapon_mag_node.transform = _weapon_mag_rest_transform
+		_weapon_mag_node.visible = _weapon_equipped
+	if _weapon_bolt_node:
+		_weapon_bolt_node.transform = _weapon_bolt_rest_transform
+	if _spare_mag_node:
+		_spare_mag_node.transform = _spare_mag_rest_transform
+		_spare_mag_node.visible = false
+
+
+## Reproduce la animación de recarga sincronizada con reload_time.
+func _play_reload_animation() -> void:
+	if _animation_player == null or not _has_reload_animation:
+		return
+
+	var reload_anim := _animation_player.get_animation(RELOAD_ANIMATION)
+	if reload_anim and reload_anim.length > 0.0 and reload_time > 0.0:
+		_animation_player.speed_scale = reload_anim.length / reload_time
+	else:
+		_animation_player.speed_scale = 1.0
+	_animation_player.play(RELOAD_ANIMATION)
+	_animation_player.seek(0.0, true)
 
 
 ## Restaura la pose base de pie (brazos relajados) antes de pasar al modo sin arma.

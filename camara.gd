@@ -131,6 +131,17 @@ var _look_touch_index: int = -1
 ## Desplazamiento lateral actual interpolado suavemente según el modo de arma.
 var _current_shoulder_offset: float = 0.0
 
+## Sensibilidades base configuradas en el Inspector para aplicar el multiplicador.
+var _base_mouse_sensitivity: float = 0.0025
+var _base_touch_sensitivity: float = 0.004
+
+## Multiplicador actual de sensibilidad de cámara (ratón y táctil).
+var _sensitivity_scale: float = 1.0
+
+## Bloquea el giro y el zoom de la cámara (por ejemplo, con el panel de ajustes
+## abierto) para que los controles de interfaz no muevan la vista.
+var _controls_blocked: bool = false
+
 
 # -----------------------------------------------------------------------------
 # MÉTODOS DEL CICLO DE VIDA
@@ -172,6 +183,12 @@ func _ready() -> void:
 	else:
 		_current_shoulder_offset = shoulder_offset
 
+	# Se guardan las sensibilidades base y se aplica la escala guardada en los
+	# ajustes del jugador antes del primer fotograma.
+	_base_mouse_sensitivity = mouse_sensitivity
+	_base_touch_sensitivity = touch_sensitivity
+	set_sensitivity_scale(AjustesJuego.obtener_sensibilidad())
+
 	# MOUSE_MODE_CAPTURED oculta el cursor y lo mantiene dentro de la ventana.
 	# Así el ratón sirve para girar la cámara y no para mover un puntero.
 	# En táctil no se captura: no hay cursor que ocultar y la captura puede
@@ -186,6 +203,11 @@ func _ready() -> void:
 ## ningún Control de la interfaz (por ejemplo, un botón). Es el lugar adecuado
 ## para la entrada de la cámara.
 func _unhandled_input(event: InputEvent) -> void:
+	# Con los controles bloqueados (panel de ajustes abierto) se ignora toda
+	# entrada de giro, zoom o captura de ratón.
+	if _controls_blocked:
+		return
+
 	# En un dispositivo táctil se ignora por completo la entrada de ratón
 	# (incluida la que el sistema emula a partir de los toques) y se usa
 	# exclusivamente el manejo de dedos de _handle_touch_look().
@@ -264,11 +286,42 @@ func _handle_touch_look(event: InputEvent) -> void:
 ## Usa touch_sensitivity en lugar de mouse_sensitivity y comparte la misma
 ## lógica de límites que el ratón: yaw se envuelve y pitch se limita.
 func add_look(relative: Vector2) -> void:
+	if _controls_blocked:
+		return
+
 	_yaw = wrapf(_yaw - relative.x * touch_sensitivity, -PI, PI)
 	_pitch = clampf(
 		_pitch + relative.y * touch_sensitivity,
 		deg_to_rad(min_pitch_degrees),
 		deg_to_rad(max_pitch_degrees))
+
+
+## Actualiza en tiempo real el multiplicador de sensibilidad de ratón y táctil.
+func set_sensitivity_scale(scale: float) -> void:
+	_sensitivity_scale = clampf(
+		scale,
+		AjustesJuego.SENSIBILIDAD_MIN,
+		AjustesJuego.SENSIBILIDAD_MAX)
+	mouse_sensitivity = _base_mouse_sensitivity * _sensitivity_scale
+	touch_sensitivity = _base_touch_sensitivity * _sensitivity_scale
+
+
+## Devuelve el multiplicador actual de sensibilidad de la cámara.
+func get_sensitivity_scale() -> float:
+	return _sensitivity_scale
+
+
+## Bloquea o desbloquea la entrada de la cámara. En PC libera el cursor al abrir
+## el panel y vuelve a capturarlo al cerrarlo.
+func set_controls_blocked(blocked: bool) -> void:
+	_controls_blocked = blocked
+	_look_touch_index = -1
+
+	if not _is_touch_device:
+		if blocked:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		else:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 ## _process() es un método virtual que el motor llama en cada fotograma

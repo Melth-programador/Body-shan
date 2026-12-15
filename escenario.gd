@@ -9,6 +9,8 @@
 # - Muestra un objetivo breve al empezar y un aviso al encontrar el secreto
 #   del laberinto.
 # - Actualiza el marcador de vida y muestra un destello rojo al recibir daño.
+# - Gestiona el panel in-game de configuración (volumen maestro y sensibilidad
+#   de cámara) con persistencia en "user://ajustes.cfg".
 # - Permite volver al menú de inicio con el botón MENÚ (o Escape).
 #
 # El resto del comportamiento (movimiento, cámara, salto, carrera, agacharse,
@@ -34,6 +36,7 @@ extends Node3D
 @onready var _mensaje: Control = $Interfaz/Mensaje
 @onready var _meta: Area3D = $Meta
 @onready var _boton_menu: Button = $Interfaz/BotonMenu
+@onready var _boton_ajustes: Button = $Interfaz/BotonAjustes
 @onready var _objetivo: Label = $Interfaz/Objetivo
 @onready var _aviso_secreto: Label = $Interfaz/AvisoSecreto
 @onready var _secreto: Area3D = $Secreto
@@ -41,6 +44,14 @@ extends Node3D
 @onready var _dano_flash: ColorRect = $Interfaz/DanoFlash
 @onready var _municion: Label = $Interfaz/Municion
 @onready var _mira: Control = $Interfaz/Mira
+@onready var _camara: Camera3D = $Camara
+@onready var _panel_ajustes: Control = $Interfaz/PanelAjustes
+@onready var _slider_volumen: HSlider = $Interfaz/PanelAjustes/Contenedor/Contenido/SeccionVolumen/SliderVolumen
+@onready var _valor_volumen: Label = $Interfaz/PanelAjustes/Contenedor/Contenido/SeccionVolumen/CabeceraVolumen/ValorVolumen
+@onready var _slider_sensibilidad: HSlider = $Interfaz/PanelAjustes/Contenedor/Contenido/SeccionSensibilidad/SliderSensibilidad
+@onready var _valor_sensibilidad: Label = $Interfaz/PanelAjustes/Contenedor/Contenido/SeccionSensibilidad/CabeceraSensibilidad/ValorSensibilidad
+@onready var _boton_restablecer: Button = $Interfaz/PanelAjustes/Contenedor/Contenido/Botones/BotonRestablecer
+@onready var _boton_cerrar_ajustes: Button = $Interfaz/PanelAjustes/Contenedor/Contenido/Botones/BotonCerrar
 
 
 # -----------------------------------------------------------------------------
@@ -79,8 +90,9 @@ func _ready() -> void:
 	_meta.body_entered.connect(_on_meta_body_entered)
 	_secreto.body_entered.connect(_on_secreto_body_entered)
 
-	# Botón para volver al menú de inicio.
+	# Botón para volver al menú de inicio y panel de configuración.
 	_boton_menu.pressed.connect(_volver_al_menu)
+	_inicializar_ajustes()
 
 	# La interfaz de vida escucha al jugador. Se usa connect() por nombre de
 	# señal para no acoplar este script al tipo concreto de personaje.
@@ -223,16 +235,128 @@ func _on_meta_body_entered(cuerpo: Node3D) -> void:
 	tween.tween_property(_mensaje, "modulate:a", 1.0, 0.5)
 
 
-## Escape permite volver al menú durante la partida.
-func _unhandled_input(evento: InputEvent) -> void:
-	if _saliendo:
+## En PC, Escape / O / P abren o cierran el panel de configuración y liberan
+## o recapturan el ratón automáticamente (incluso si un deslizador tiene foco).
+func _input(evento: InputEvent) -> void:
+	if _saliendo or evento.is_echo():
 		return
 
-	if evento.is_action_pressed("ui_cancel"):
-		# Se marca el evento como atendido ANTES de cambiar de escena: al
-		# cambiar, este nodo sale del árbol y get_viewport() devolvería null.
+	var es_tecla_ajustes := evento.is_action_pressed("ui_cancel")
+	if not es_tecla_ajustes and evento is InputEventKey and evento.pressed:
+		var tecla := (evento as InputEventKey).physical_keycode
+		if tecla == KEY_O or tecla == KEY_P:
+			es_tecla_ajustes = true
+
+	if es_tecla_ajustes:
 		get_viewport().set_input_as_handled()
-		_volver_al_menu()
+		_alternar_panel_ajustes()
+
+
+# -----------------------------------------------------------------------------
+# PANEL DE AJUSTES (CONFIGURACIÓN)
+# -----------------------------------------------------------------------------
+
+## Carga los ajustes guardados, los aplica y conecta los controles del panel.
+func _inicializar_ajustes() -> void:
+	AjustesJuego.cargar()
+	_panel_ajustes.visible = false
+
+	if not (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()):
+		_boton_ajustes.text = "⚙ AJUSTES [Esc]"
+
+	_sincronizar_ui_ajustes()
+	_aplicar_sensibilidad_camara(AjustesJuego.obtener_sensibilidad())
+
+	_boton_ajustes.pressed.connect(_alternar_panel_ajustes)
+	_slider_volumen.value_changed.connect(_on_volumen_cambiado)
+	_slider_sensibilidad.value_changed.connect(_on_sensibilidad_cambiada)
+	_boton_restablecer.pressed.connect(_on_restablecer_ajustes)
+	_boton_cerrar_ajustes.pressed.connect(_cerrar_panel_ajustes)
+
+	var boton_volver_menu := get_node_or_null(
+		"Interfaz/PanelAjustes/Contenedor/Contenido/Botones/BotonVolverMenu") as Button
+	if boton_volver_menu:
+		boton_volver_menu.pressed.connect(_volver_al_menu)
+
+
+## Actualiza los deslizadores y etiquetas con los valores actuales en memoria.
+func _sincronizar_ui_ajustes() -> void:
+	var volumen := AjustesJuego.obtener_volumen()
+	var sensibilidad := AjustesJuego.obtener_sensibilidad()
+
+	_slider_volumen.set_value_no_signal(volumen)
+	_actualizar_etiqueta_volumen(volumen)
+
+	_slider_sensibilidad.set_value_no_signal(sensibilidad)
+	_actualizar_etiqueta_sensibilidad(sensibilidad)
+
+
+## Abre o cierra el panel de configuración al pulsar el botón AJUSTES.
+func _alternar_panel_ajustes() -> void:
+	if _panel_ajustes.visible:
+		_cerrar_panel_ajustes()
+	else:
+		_abrir_panel_ajustes()
+
+
+## Muestra el panel de configuración y bloquea el giro de la cámara.
+func _abrir_panel_ajustes() -> void:
+	_sincronizar_ui_ajustes()
+	_panel_ajustes.visible = true
+	if _camara and _camara.has_method("set_controls_blocked"):
+		_camara.call("set_controls_blocked", true)
+
+
+## Guarda los ajustes actuales, oculta el panel y devuelve el control a la cámara.
+func _cerrar_panel_ajustes() -> void:
+	AjustesJuego.guardar(_slider_volumen.value, _slider_sensibilidad.value)
+	_panel_ajustes.visible = false
+	if _camara and _camara.has_method("set_controls_blocked"):
+		_camara.call("set_controls_blocked", false)
+
+
+## Aplica y guarda el volumen maestro en tiempo real al mover el deslizador.
+func _on_volumen_cambiado(valor: float) -> void:
+	AjustesJuego.aplicar_volumen(valor)
+	_actualizar_etiqueta_volumen(valor)
+	AjustesJuego.guardar(valor, _slider_sensibilidad.value)
+
+
+## Aplica y guarda la sensibilidad de cámara en tiempo real al mover el deslizador.
+func _on_sensibilidad_cambiada(valor: float) -> void:
+	_aplicar_sensibilidad_camara(valor)
+	_actualizar_etiqueta_sensibilidad(valor)
+	AjustesJuego.guardar(_slider_volumen.value, valor)
+
+
+## Restablece los valores por defecto (100% y 1.00x) y actualiza todo al instante.
+func _on_restablecer_ajustes() -> void:
+	AjustesJuego.restablecer()
+	_sincronizar_ui_ajustes()
+	_aplicar_sensibilidad_camara(AjustesJuego.obtener_sensibilidad())
+
+
+## Envía el multiplicador de sensibilidad actual al controlador de cámara.
+func _aplicar_sensibilidad_camara(valor: float) -> void:
+	if _camara and _camara.has_method("set_sensitivity_scale"):
+		_camara.call("set_sensitivity_scale", valor)
+
+
+## Actualiza el porcentaje de volumen y muestra aviso de silencio en 0%.
+func _actualizar_etiqueta_volumen(valor: float) -> void:
+	if valor <= 0.001:
+		_valor_volumen.text = "0% (Silenciado)"
+		_valor_volumen.add_theme_color_override(
+			"font_color", Color(1.0, 0.5, 0.4, 1.0))
+	else:
+		_valor_volumen.text = "%d%%" % roundi(valor * 100.0)
+		_valor_volumen.add_theme_color_override(
+			"font_color", Color(1.0, 0.86, 0.5, 1.0))
+
+
+## Actualiza la etiqueta con el multiplicador de sensibilidad formateado.
+func _actualizar_etiqueta_sensibilidad(valor: float) -> void:
+	_valor_sensibilidad.text = "%.2fx" % valor
 
 
 # -----------------------------------------------------------------------------
@@ -245,6 +369,7 @@ func _volver_al_menu() -> void:
 		return
 
 	_saliendo = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var error := get_tree().change_scene_to_file(escena_menu)
 	if error != OK:
 		push_error("No se pudo volver al menú: %s" % escena_menu)

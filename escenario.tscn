@@ -170,6 +170,108 @@ corner_radius_top_right = 48
 corner_radius_bottom_right = 48
 corner_radius_bottom_left = 48
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxPanelAjustes"]
+content_margin_left = 32.0
+content_margin_top = 26.0
+content_margin_right = 32.0
+content_margin_bottom = 26.0
+bg_color = Color(0.07058824, 0.05490196, 0.043137256, 0.94)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.78, 0.35, 0.92)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_size = 16
+
+[sub_resource type="StyleBoxLine" id="StyleBoxSeparadorAjustes"]
+color = Color(1, 0.78, 0.35, 0.35)
+thickness = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxAjusteBotonNormal"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.11372549, 0.08627451, 0.0627451, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.78, 0.35, 0.85)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxAjusteBotonPressed"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.3137255, 0.2, 0.05882353, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.92, 0.65, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxAjusteBotonHover"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.1882353, 0.13725491, 0.08235294, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.86, 0.5, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxSliderFondo"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.16, 0.12, 0.08, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.65, 0.48, 0.2, 0.65)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxSliderRelleno"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.95, 0.72, 0.25, 0.95)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxSliderRellenoHover"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(1, 0.84, 0.4, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
 [sub_resource type="ProceduralSkyMaterial" id="CieloMaterial"]
 sky_top_color = Color(0.22352941, 0.3764706, 0.6117647, 1)
 sky_horizon_color = Color(0.9058824, 0.59607846, 0.34509805, 1)
@@ -1486,6 +1588,26 @@ offset_bottom = 64.0
 theme_override_font_sizes/font_size = 20
 text = "◂ MENÚ"
 
+[node name="BotonAjustes" type="Button" parent="Interfaz" unique_id=1845000001]
+custom_minimum_size = Vector2(196, 44)
+layout_mode = 1
+offset_left = 172.0
+offset_top = 20.0
+offset_right = 372.0
+offset_bottom = 64.0
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 0.92156863, 0.7529412, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.94509804, 0.8, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxBotonNormal")
+theme_override_styles/pressed = SubResource("StyleBoxBotonPressed")
+theme_override_styles/hover = SubResource("StyleBoxBotonHover")
+theme_override_styles/focus = SubResource("StyleBoxBotonNormal")
+text = "⚙ AJUSTES"
+
 [node name="Vida" type="Label" parent="Interfaz" unique_id=1294414117]
 layout_mode = 1
 anchors_preset = 1
@@ -1714,6 +1836,189 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.95, 0.06, 0.06, 0.95)
+
+[node name="PanelAjustes" type="Control" parent="Interfaz" unique_id=1845000002]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="FondoOscuro" type="ColorRect" parent="Interfaz/PanelAjustes" unique_id=1845000003]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.015, 0.01, 0.65)
+
+[node name="Contenedor" type="PanelContainer" parent="Interfaz/PanelAjustes" unique_id=1845000004]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -185.0
+offset_right = 260.0
+offset_bottom = 185.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxPanelAjustes")
+
+[node name="Contenido" type="VBoxContainer" parent="Interfaz/PanelAjustes/Contenedor" unique_id=1845000005]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Titulo" type="Label" parent="Interfaz/PanelAjustes/Contenedor/Contenido" unique_id=1845000006]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8509804, 0.44705883, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 30
+text = "CONFIGURACIÓN"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Separador" type="HSeparator" parent="Interfaz/PanelAjustes/Contenedor/Contenido" unique_id=1845000007]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxSeparadorAjustes")
+
+[node name="SeccionVolumen" type="VBoxContainer" parent="Interfaz/PanelAjustes/Contenedor/Contenido" unique_id=1845000008]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CabeceraVolumen" type="HBoxContainer" parent="Interfaz/PanelAjustes/Contenedor/Contenido/SeccionVolumen" unique_id=1845000009]
+layout_mode = 2
+
+[node name="EtiquetaVolumen" type="Label" parent="Interfaz/PanelAjustes/Contenedor/Contenido/SeccionVolumen/CabeceraVolumen" unique_id=1845000010]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.94509804, 0.84705883, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+text = "Sonido (Volumen)"
+
+[node name="ValorVolumen" type="Label" parent="Interfaz/PanelAjustes/Contenedor/Contenido/SeccionVolumen/CabeceraVolumen" unique_id=1845000011]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+text = "100%"
+horizontal_alignment = 2
+
+[node name="SliderVolumen" type="HSlider" parent="Interfaz/PanelAjustes/Contenedor/Contenido/SeccionVolumen" unique_id=1845000012]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_styles/slider = SubResource("StyleBoxSliderFondo")
+theme_override_styles/grabber_area = SubResource("StyleBoxSliderRelleno")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxSliderRellenoHover")
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="SeccionSensibilidad" type="VBoxContainer" parent="Interfaz/PanelAjustes/Contenedor/Contenido" unique_id=1845000013]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CabeceraSensibilidad" type="HBoxContainer" parent="Interfaz/PanelAjustes/Contenedor/Contenido/SeccionSensibilidad" unique_id=1845000014]
+layout_mode = 2
+
+[node name="EtiquetaSensibilidad" type="Label" parent="Interfaz/PanelAjustes/Contenedor/Contenido/SeccionSensibilidad/CabeceraSensibilidad" unique_id=1845000015]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.94509804, 0.84705883, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+text = "Sensibilidad de cámara"
+
+[node name="ValorSensibilidad" type="Label" parent="Interfaz/PanelAjustes/Contenedor/Contenido/SeccionSensibilidad/CabeceraSensibilidad" unique_id=1845000016]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+text = "1.00x"
+horizontal_alignment = 2
+
+[node name="SliderSensibilidad" type="HSlider" parent="Interfaz/PanelAjustes/Contenedor/Contenido/SeccionSensibilidad" unique_id=1845000017]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_styles/slider = SubResource("StyleBoxSliderFondo")
+theme_override_styles/grabber_area = SubResource("StyleBoxSliderRelleno")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxSliderRellenoHover")
+min_value = 0.25
+max_value = 2.5
+step = 0.05
+value = 1.0
+
+[node name="Espaciador" type="Control" parent="Interfaz/PanelAjustes/Contenedor/Contenido" unique_id=1845000018]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="Botones" type="HBoxContainer" parent="Interfaz/PanelAjustes/Contenedor/Contenido" unique_id=1845000019]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="BotonRestablecer" type="Button" parent="Interfaz/PanelAjustes/Contenedor/Contenido/Botones" unique_id=1845000020]
+custom_minimum_size = Vector2(135, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 0.92156863, 0.7529412, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.94509804, 0.8, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxAjusteBotonNormal")
+theme_override_styles/pressed = SubResource("StyleBoxAjusteBotonPressed")
+theme_override_styles/hover = SubResource("StyleBoxAjusteBotonHover")
+theme_override_styles/focus = SubResource("StyleBoxAjusteBotonNormal")
+text = "Restablecer"
+
+[node name="BotonVolverMenu" type="Button" parent="Interfaz/PanelAjustes/Contenedor/Contenido/Botones" unique_id=1845000022]
+custom_minimum_size = Vector2(120, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 0.92156863, 0.7529412, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.94509804, 0.8, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxAjusteBotonNormal")
+theme_override_styles/pressed = SubResource("StyleBoxAjusteBotonPressed")
+theme_override_styles/hover = SubResource("StyleBoxAjusteBotonHover")
+theme_override_styles/focus = SubResource("StyleBoxAjusteBotonNormal")
+text = "Menú"
+
+[node name="BotonCerrar" type="Button" parent="Interfaz/PanelAjustes/Contenedor/Contenido/Botones" unique_id=1845000021]
+custom_minimum_size = Vector2(125, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 0.92156863, 0.7529412, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.94509804, 0.8, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxAjusteBotonNormal")
+theme_override_styles/pressed = SubResource("StyleBoxAjusteBotonPressed")
+theme_override_styles/hover = SubResource("StyleBoxAjusteBotonHover")
+theme_override_styles/focus = SubResource("StyleBoxAjusteBotonNormal")
+text = "Cerrar"
 
 [node name="Meta" type="Area3D" parent="." unique_id=1540397584]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -20.6)
