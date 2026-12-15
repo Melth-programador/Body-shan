@@ -171,6 +171,12 @@ enum WallState {
 ## Daño que quita cada bala al impactar en un enemigo.
 @export var bullet_damage: int = 1
 
+## Volumen base (dB) del sonido de disparo (se combina con el volumen de Ajustes).
+@export var shoot_volume_db: float = -6.0
+
+## Volumen base (dB) del sonido de recarga (se combina con el volumen de Ajustes).
+@export var reload_volume_db: float = -4.0
+
 ## Si es true, el jugador empieza con el arma en la mano; si es false, empieza
 ## en modo sin arma (más rápido) hasta pulsar el botón o la tecla Q/1.
 @export var start_with_weapon: bool = false
@@ -190,8 +196,15 @@ enum WallState {
 ## final que tiene en el AnimationPlayer).
 const WALK_ANIMATION := "caminar "
 
-## Nombre exacto de la animación de correr del modelo.
+## Nombre exacto de la animación de correr del modelo (incluye entrada inicial
+## de 0.0 a 0.24 s y zancada inclinada de 0.24 a 0.80 s).
 const RUN_ANIMATION := "correr"
+
+## Animación generada en memoria con solo la parte inclinada en bucle continuo
+## (ping-pong 0.24–0.80 s) para evitar que el personaje se enderece en cada vuelta.
+const RUN_LOOP_ANIMATION := "correr_ciclo"
+const RUN_LOOP_START := 0.24
+const RUN_LOOP_END := 0.80
 
 ## Nombre exacto de la animación de agacharse del modelo. En el AnimationPlayer
 ## la biblioteca la guarda con la clave "agacharse1".
@@ -215,6 +228,15 @@ const BULLET_SCENE := preload("res://bala.tscn")
 
 ## Textura usada para las partículas del rastro y destello al disparar.
 const BULLET_TRAIL_TEXTURE := preload("res://bala de rastro(NEW).png")
+
+## Rutas a los 3 sonidos CC0 individuales de disparo ("pan", "pan2", "pan3")
+## y al sonido de recarga del arma MgF3.
+const SHOOT_SOUND_PATHS: Array[String] = [
+	"res://sonidos/disparo_pan1.wav",
+	"res://sonidos/disparo_pan2.wav",
+	"res://sonidos/disparo_pan3.wav",
+]
+const RELOAD_SOUND_PATH := "res://sonidos/recarga_mgf3.wav"
 
 
 # -----------------------------------------------------------------------------
@@ -297,8 +319,9 @@ var _has_crouch_animation: bool = false
 ## Indica si el modelo trae la animación de caminar agachado.
 var _has_crouch_walk_animation: bool = false
 
-## Indica si el modelo trae la animación dedicada de correr.
+## Indica si el modelo trae la animación dedicada de correr y su ciclo continuo.
 var _has_run_animation: bool = false
+var _has_run_loop_animation: bool = false
 
 ## Indica si el modelo trae la animación/pose sosteniendo el arma.
 var _has_hold_weapon_animation: bool = false
@@ -342,6 +365,11 @@ var _is_reloading: bool = false
 
 ## Indica si el botón táctil DISPARAR está siendo pulsado.
 var _touch_shoot: bool = false
+
+## Reproductores de audio para los 3 disparos distintos (con polifonía) y recarga.
+var _shoot_audio_players: Array[AudioStreamPlayer] = []
+var _last_shoot_sound_idx: int = -1
+var _reload_audio_player: AudioStreamPlayer = null
 
 
 # -----------------------------------------------------------------------------
@@ -396,14 +424,18 @@ func _ready() -> void:
 		if crouch_walk:
 			crouch_walk.loop_mode = Animation.LOOP_LINEAR
 
-	# La animación de correr es un ciclo continuo al mantener Shift o CORRER.
+	# La animación "correr" tiene una inclinación inicial (0.0 -> 0.24 s) y
+	# luego la zancada inclinada (0.24 -> 0.80 s). Se reproduce la entrada una
+	# sola vez y se genera un ciclo continuo ping-pong (0.24 <-> 0.80 s) para
+	# que no vuelva a enderezarse al repetir.
 	_has_run_animation = (
 		_animation_player != null
 		and _animation_player.has_animation(RUN_ANIMATION))
 	if _has_run_animation:
 		var run_anim := _animation_player.get_animation(RUN_ANIMATION)
 		if run_anim:
-			run_anim.loop_mode = Animation.LOOP_LINEAR
+			run_anim.loop_mode = Animation.LOOP_NONE
+			_has_run_loop_animation = _crear_ciclo_correr(run_anim)
 
 	# La pose sosteniendo el arma se muestra cuando está quieto con el arma sacada.
 	_has_hold_weapon_animation = (
@@ -464,6 +496,31 @@ func _ready() -> void:
 	# Se asegura que exista la acción de teclado "toggle_weapon" (Q y 1 por defecto)
 	# sin sobrescribir la configuración personalizada si ya existe en InputMap.
 	_ensure_toggle_weapon_action()
+
+	# Reproductores de audio del arma conectados al bus "Master" para respetar
+	# en tiempo real el deslizador de volumen del panel de Configuración.
+	# Se crea un reproductor por cada sonido individual para alternar entre
+	# los 3 disparos ("pan", "pan2", "pan3") sin cortar la cola del anterior.
+	for i in range(SHOOT_SOUND_PATHS.size()):
+		var ruta := SHOOT_SOUND_PATHS[i]
+		if not ResourceLoader.exists(ruta):
+			continue
+		var player := AudioStreamPlayer.new()
+		player.name = "SonidoDisparo%d" % (i + 1)
+		player.stream = load(ruta) as AudioStream
+		player.bus = &"Master"
+		player.max_polyphony = 4
+		player.volume_db = shoot_volume_db
+		add_child(player)
+		_shoot_audio_players.append(player)
+
+	_reload_audio_player = AudioStreamPlayer.new()
+	_reload_audio_player.name = "SonidoRecarga"
+	if ResourceLoader.exists(RELOAD_SOUND_PATH):
+		_reload_audio_player.stream = load(RELOAD_SOUND_PATH) as AudioStream
+	_reload_audio_player.bus = &"Master"
+	_reload_audio_player.volume_db = reload_volume_db
+	add_child(_reload_audio_player)
 
 	# Se localizan la cápsula de colisión y el modelo visual para poder
 	# agacharse sin depender de rutas profundas del árbol.
@@ -709,10 +766,29 @@ func _intentar_disparar() -> void:
 	if bala.has_method("configurar"):
 		bala.call("configurar", origen, direccion, self)
 	_emitir_particulas_disparo(raiz, origen, direccion)
+	_reproducir_sonido_disparo()
 
 	_current_ammo -= 1
 	_fire_timer = fire_cooldown
 	ammo_changed.emit(_current_ammo, magazine_size, false)
+
+
+## Reproduce uno de los 3 sonidos individuales de disparo sin repetir el mismo
+## dos veces seguidas, con una ligera variación de tono para ráfagas naturales.
+func _reproducir_sonido_disparo() -> void:
+	var total := _shoot_audio_players.size()
+	if total == 0:
+		return
+
+	var idx := randi() % total
+	if total > 1 and idx == _last_shoot_sound_idx:
+		idx = (idx + 1 + (randi() % (total - 1))) % total
+	_last_shoot_sound_idx = idx
+
+	var player := _shoot_audio_players[idx]
+	player.volume_db = shoot_volume_db
+	player.pitch_scale = randf_range(0.96, 1.05)
+	player.play()
 
 
 ## Devuelve la posición global de la boca del cañón del arma 3D.
@@ -800,6 +876,9 @@ func _iniciar_recarga() -> void:
 	if _spare_mag_node:
 		_spare_mag_node.visible = true
 	_play_reload_animation()
+	if _reload_audio_player:
+		_reload_audio_player.volume_db = reload_volume_db
+		_reload_audio_player.play()
 	ammo_changed.emit(_current_ammo, magazine_size, true)
 
 
@@ -1418,15 +1497,30 @@ func _update_animation() -> void:
 	if is_walking:
 		var is_sprinting := Input.is_action_pressed("sprint") or _touch_sprint
 		if is_sprinting and _has_run_animation:
-			# Al correr se reproduce el ciclo dedicado "correr".
-			if _animation_player.current_animation != RUN_ANIMATION:
-				_animation_player.play(RUN_ANIMATION)
-			elif not _animation_player.is_playing():
-				_animation_player.play()
+			# Al empezar a correr reproduce la entrada (0.0 -> 0.24 s) y al
+			# llegar a la pose inclinada pasa al ciclo continuo sin enderezarse.
+			if _has_run_loop_animation:
+				if _animation_player.current_animation == RUN_LOOP_ANIMATION:
+					if not _animation_player.is_playing():
+						_animation_player.play()
+				elif _animation_player.current_animation == RUN_ANIMATION:
+					if _animation_player.current_animation_position >= RUN_LOOP_START:
+						_animation_player.play(RUN_LOOP_ANIMATION)
+						_animation_player.seek(0.0, true)
+					elif not _animation_player.is_playing():
+						_animation_player.play()
+				else:
+					_animation_player.play(RUN_ANIMATION)
+					_animation_player.seek(0.0, true)
+			else:
+				if _animation_player.current_animation != RUN_ANIMATION:
+					_animation_player.play(RUN_ANIMATION)
+				elif not _animation_player.is_playing():
+					_animation_player.play()
 
 			var run_base_speed := maxf(speed * sprint_multiplier, 0.01)
 			_animation_player.speed_scale = clampf(
-				horizontal_speed / run_base_speed, 0.65, 1.6)
+				horizontal_speed / run_base_speed, 0.75, 1.6)
 		else:
 			# Si aún no es la animación actual, se inicia. Si estaba pausada,
 			# play() sin argumentos la reanuda desde el fotograma donde quedó.
@@ -1449,7 +1543,8 @@ func _update_animation() -> void:
 		# vuelve a la pose relajada de pie; si caminaba, simplemente pausa.
 		if (
 			_animation_player.current_animation == HOLD_WEAPON_ANIMATION
-			or _animation_player.current_animation == RUN_ANIMATION):
+			or _animation_player.current_animation == RUN_ANIMATION
+			or _animation_player.current_animation == RUN_LOOP_ANIMATION):
 			_restore_standing_pose()
 		elif _animation_player.is_playing():
 			_animation_player.pause()
@@ -1502,6 +1597,49 @@ func _restaurar_piezas_arma() -> void:
 	if _spare_mag_node:
 		_spare_mag_node.transform = _spare_mag_rest_transform
 		_spare_mag_node.visible = false
+
+
+## Construye una sub-animación en bucle ping-pong con el tramo inclinado de
+## "correr" (RUN_LOOP_START..RUN_LOOP_END) para que no se enderece al repetir.
+func _crear_ciclo_correr(run_anim: Animation) -> bool:
+	if _animation_player == null or run_anim == null:
+		return false
+	if RUN_LOOP_END <= RUN_LOOP_START:
+		return false
+
+	var lib := _animation_player.get_animation_library("")
+	if lib == null:
+		return false
+	if lib.has_animation(RUN_LOOP_ANIMATION):
+		return true
+
+	var loop_len := RUN_LOOP_END - RUN_LOOP_START
+	var ciclo := Animation.new()
+	ciclo.length = loop_len
+	ciclo.loop_mode = Animation.LOOP_PINGPONG
+
+	for i in range(run_anim.get_track_count()):
+		if run_anim.track_get_type(i) != Animation.TYPE_VALUE:
+			continue
+		var dst := ciclo.add_track(Animation.TYPE_VALUE)
+		ciclo.track_set_path(dst, run_anim.track_get_path(i))
+		ciclo.track_set_interpolation_type(dst, run_anim.track_get_interpolation_type(i))
+		ciclo.track_set_interpolation_loop_wrap(dst, true)
+		ciclo.value_track_set_update_mode(dst, run_anim.value_track_get_update_mode(i))
+
+		# Extremo inicial exacto (t = 0.0 corresponde a RUN_LOOP_START).
+		ciclo.track_insert_key(dst, 0.0, run_anim.value_track_interpolate(i, RUN_LOOP_START))
+
+		# Claves intermedias dentro del tramo inclinado.
+		for k in range(run_anim.track_get_key_count(i)):
+			var t := run_anim.track_get_key_time(i, k)
+			if t > RUN_LOOP_START + 0.0005 and t < RUN_LOOP_END - 0.0005:
+				ciclo.track_insert_key(dst, t - RUN_LOOP_START, run_anim.track_get_key_value(i, k))
+
+		# Extremo final exacto (t = loop_len corresponde a RUN_LOOP_END).
+		ciclo.track_insert_key(dst, loop_len, run_anim.value_track_interpolate(i, RUN_LOOP_END))
+
+	return lib.add_animation(RUN_LOOP_ANIMATION, ciclo) == OK
 
 
 ## Reproduce la animación de recarga sincronizada con reload_time.
