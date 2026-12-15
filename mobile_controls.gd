@@ -56,6 +56,7 @@ var _is_touch_device: bool = false
 ## Referencias a los botones dependientes del estado del arma.
 var _shoot_button: Button = null
 var _weapon_button: Button = null
+var _reload_button: Button = null
 
 
 # -----------------------------------------------------------------------------
@@ -115,15 +116,27 @@ func _ready() -> void:
 	if _weapon_button:
 		_weapon_button.button_down.connect(_on_weapon_button_down)
 
+	# Botón de recarga manual (visible solo cuando el arma está equipada).
+	_reload_button = get_node_or_null("ReloadButton") as Button
+	if _reload_button:
+		_reload_button.button_down.connect(_on_reload_button_down)
+
 	# Sincroniza los botones con el estado inicial y futuro del arma del jugador.
 	var jugador := get_tree().get_first_node_in_group("player")
 	if jugador:
 		if jugador.has_signal("weapon_equipped_changed"):
 			jugador.connect("weapon_equipped_changed", _on_weapon_equipped_changed)
+		if jugador.has_signal("ammo_changed"):
+			jugador.connect("ammo_changed", _on_ammo_changed)
 		var equipada := true
 		if jugador.has_method("is_weapon_equipped"):
 			equipada = bool(jugador.call("is_weapon_equipped"))
 		_on_weapon_equipped_changed(equipada)
+		if jugador.has_method("get_ammo"):
+			_on_ammo_changed(
+				int(jugador.call("get_ammo")),
+				int(jugador.call("get_magazine_size")),
+				bool(jugador.call("is_reloading")))
 
 
 ## _exit_tree() se ejecuta al salir de la escena. Si el botón de correr seguía
@@ -188,11 +201,30 @@ func _on_weapon_button_down() -> void:
 	get_tree().call_group("player", "request_toggle_weapon")
 
 
-## Actualiza el texto del botón de arma y muestra/oculta el botón de disparo.
+## Solicita recargar el arma al pulsar el botón táctil RECARGAR.
+func _on_reload_button_down() -> void:
+	get_tree().call_group("player", "request_reload")
+
+
+## Actualiza el texto del botón de arma y muestra/oculta disparo y recarga.
 func _on_weapon_equipped_changed(equipped: bool) -> void:
 	if _weapon_button:
 		_weapon_button.text = "GUARDAR ARMA" if equipped else "SACAR ARMA"
 	if _shoot_button:
 		_shoot_button.visible = equipped
+	if _reload_button:
+		_reload_button.visible = equipped
 	if not equipped:
 		get_tree().call_group("player", "set_touch_shoot", false)
+
+
+## Actualiza el estado visual del botón RECARGAR según la munición actual.
+func _on_ammo_changed(current_ammo: int, magazine_size: int, reloading: bool) -> void:
+	if _reload_button == null:
+		return
+	if reloading:
+		_reload_button.text = "RECARGANDO"
+		_reload_button.disabled = true
+	else:
+		_reload_button.text = "RECARGAR"
+		_reload_button.disabled = current_ammo >= magazine_size

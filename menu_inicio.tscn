@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://menu_inicio.gd" id="1_menu"]
 [ext_resource type="Texture2D" path="res://botón de opciones(menú).jpg" id="2_boton"]
@@ -6,6 +6,9 @@
 [ext_resource type="Texture2D" path="res://versión(menú).png" id="4_version"]
 [ext_resource type="Texture2D" path="res://maniquí(menú).png" id="5_maniqui"]
 [ext_resource type="Texture2D" path="res://créditos(menú).jpg" id="6_creditos"]
+[ext_resource type="Texture2D" path="res://varra(negra).png" id="7_barra_fondo"]
+[ext_resource type="Texture2D" path="res://rastro de carga(NEW).png" id="8_barra_carga"]
+[ext_resource type="Texture2D" path="res://barra transparente.png" id="9_barra_marco"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_normal"]
 content_margin_left = 18.0
@@ -163,6 +166,85 @@ mouse_filter = 2
 texture = ExtResource("6_creditos")
 expand_mode = 1
 stretch_mode = 0
+
+[node name="PantallaCarga" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="FondoCarga" type="ColorRect" parent="PantallaCarga"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.04, 0.04, 0.96)
+
+[node name="TituloCarga" type="Label" parent="PantallaCarga"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -90.0
+offset_right = 240.0
+offset_bottom = -42.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.92156863, 0.7529412, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 34
+text = "CARGANDO..."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BarraCarga" type="TextureProgressBar" parent="PantallaCarga"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -36.0
+offset_right = 240.0
+offset_bottom = 39.0
+grow_horizontal = 2
+grow_vertical = 2
+step = 0.1
+nine_patch_stretch = true
+texture_under = ExtResource("7_barra_fondo")
+texture_over = ExtResource("9_barra_marco")
+texture_progress = ExtResource("8_barra_carga")
+
+[node name="PorcentajeCarga" type="Label" parent="PantallaCarga"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -120.0
+offset_top = 52.0
+offset_right = 120.0
+offset_bottom = 86.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 22
+text = "0%"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Fade" type="ColorRect" parent="."]
 layout_mode = 1

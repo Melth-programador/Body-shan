@@ -17,6 +17,10 @@
 [ext_resource type="Texture2D" uid="uid://uyojakqjrj1a" path="res://agacharse boton.png" id="15_agacharse"]
 [ext_resource type="Texture2D" uid="uid://curupaddg33j3" path="res://pegado ala pared boton.png" id="16_pared"]
 [ext_resource type="PackedScene" uid="uid://ch8mlm3v5wx88" path="res://estructura 1.tscn" id="17_estructura"]
+[ext_resource type="Texture2D" path="res://varra(negra).png" id="18_barra_fondo"]
+[ext_resource type="Texture2D" path="res://rastro de vida(NEW).png" id="19_barra_vida"]
+[ext_resource type="Texture2D" path="res://barra transparente.png" id="20_barra_marco"]
+[ext_resource type="Texture2D" path="res://bala de rastro(NEW).png" id="21_icono_bala"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_jugador"]
 radius = 0.5366211
@@ -1558,6 +1562,30 @@ theme_override_styles/hover = SubResource("StyleBoxBotonHover")
 theme_override_styles/focus = SubResource("StyleBoxBotonNormal")
 text = "SACAR ARMA"
 
+[node name="ReloadButton" type="Button" parent="MobileControls" unique_id=1942856104]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.404
+anchor_top = 0.213
+anchor_right = 0.551
+anchor_bottom = 0.315
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 0.92156863, 0.7529412, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.94509804, 0.8, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.75, 0.7, 0.6, 0.55)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxBotonNormal")
+theme_override_styles/pressed = SubResource("StyleBoxBotonPressed")
+theme_override_styles/hover = SubResource("StyleBoxBotonHover")
+theme_override_styles/disabled = SubResource("StyleBoxBotonNormal")
+theme_override_styles/focus = SubResource("StyleBoxBotonNormal")
+text = "RECARGAR"
+
 [node name="Interfaz" type="Control" parent="." unique_id=1407798420]
 layout_mode = 3
 anchors_preset = 15
@@ -1608,23 +1636,58 @@ theme_override_styles/hover = SubResource("StyleBoxBotonHover")
 theme_override_styles/focus = SubResource("StyleBoxBotonNormal")
 text = "⚙ AJUSTES"
 
+[node name="BarraVida" type="TextureProgressBar" parent="Interfaz" unique_id=1845000030]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -260.0
+offset_top = 18.0
+offset_right = -20.0
+offset_bottom = 54.0
+grow_horizontal = 0
+mouse_filter = 2
+max_value = 5.0
+step = 0.01
+value = 5.0
+nine_patch_stretch = true
+texture_under = ExtResource("18_barra_fondo")
+texture_over = ExtResource("20_barra_marco")
+texture_progress = ExtResource("19_barra_vida")
+
 [node name="Vida" type="Label" parent="Interfaz" unique_id=1294414117]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -240.0
-offset_top = 20.0
+offset_left = -260.0
+offset_top = 18.0
 offset_right = -20.0
-offset_bottom = 60.0
+offset_bottom = 54.0
 grow_horizontal = 0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.2, 0.02, 0.02, 1)
+theme_override_colors/font_outline_color = Color(0.15, 0.02, 0.02, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 24
-text = "VIDA  3/3"
-horizontal_alignment = 2
+theme_override_font_sizes/font_size = 18
+text = "5 / 5"
+horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="IconoBala" type="TextureRect" parent="Interfaz" unique_id=1845000031]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -196.0
+offset_top = 69.0
+offset_right = -132.0
+offset_bottom = 97.0
+grow_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("21_icono_bala")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Municion" type="Label" parent="Interfaz" unique_id=1856231044]
 layout_mode = 1
@@ -1640,7 +1703,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.2, 0.02, 0.02, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 22
-text = "BALAS  6/6"
+text = "40 / 40"
 horizontal_alignment = 2
 vertical_alignment = 1
 

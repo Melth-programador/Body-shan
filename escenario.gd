@@ -41,7 +41,9 @@ extends Node3D
 @onready var _aviso_secreto: Label = $Interfaz/AvisoSecreto
 @onready var _secreto: Area3D = $Secreto
 @onready var _vida: Label = $Interfaz/Vida
+@onready var _barra_vida: TextureProgressBar = $Interfaz/BarraVida
 @onready var _dano_flash: ColorRect = $Interfaz/DanoFlash
+@onready var _icono_bala: TextureRect = $Interfaz/IconoBala
 @onready var _municion: Label = $Interfaz/Municion
 @onready var _mira: Control = $Interfaz/Mira
 @onready var _camara: Camera3D = $Camara
@@ -134,9 +136,18 @@ func _ready() -> void:
 # VIDA DEL JUGADOR
 # -----------------------------------------------------------------------------
 
-## Actualiza el marcador de vida. Se pone rojo intenso cuando queda poca.
+## Actualiza la barra y el marcador de vida. Se pone rojo intenso cuando queda poca.
 func _actualizar_vida(actual: int, maxima: int) -> void:
-	_vida.text = "VIDA  %d/%d" % [actual, maxima]
+	_vida.text = "%d / %d" % [actual, maxima]
+
+	if _barra_vida:
+		_barra_vida.max_value = maxf(float(maxima), 1.0)
+		if _vida_anterior < 0:
+			_barra_vida.value = float(actual)
+		else:
+			var tween_vida := create_tween()
+			tween_vida.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			tween_vida.tween_property(_barra_vida, "value", float(actual), 0.22)
 
 	if actual <= 1:
 		_vida.modulate = Color(1.0, 0.35, 0.3, 1.0)
@@ -149,22 +160,29 @@ func _actualizar_vida(actual: int, maxima: int) -> void:
 	_vida_anterior = actual
 
 
-## Actualiza el marcador de munición. Muestra el estado de recarga cuando toca.
+## Actualiza el marcador de munición y el ícono dibujado a mano de la bala.
 func _actualizar_municion(actual: int, maxima: int, recargando: bool) -> void:
 	_balas_actuales = actual
 	_balas_maximas = maxima
 	_recargando_arma = recargando
 
 	if not _arma_equipada:
+		if _icono_bala:
+			_icono_bala.visible = false
 		_municion.text = "SIN ARMA  [Q]"
 		_municion.modulate = Color(0.82, 0.92, 1.0, 0.9)
 		return
 
 	if recargando:
+		if _icono_bala:
+			_icono_bala.visible = false
 		_municion.text = "RECARGANDO..."
 		_municion.modulate = Color(1.0, 0.75, 0.3, 1.0)
 	else:
-		_municion.text = "BALAS  %d/%d" % [actual, maxima]
+		if _icono_bala:
+			_icono_bala.visible = true
+			_icono_bala.modulate = Color(1.0, 0.45, 0.4, 1.0) if actual <= 1 else Color(1.0, 1.0, 1.0, 1.0)
+		_municion.text = "%d / %d" % [actual, maxima]
 		if actual <= 1:
 			_municion.modulate = Color(1.0, 0.35, 0.3, 1.0)
 		else:

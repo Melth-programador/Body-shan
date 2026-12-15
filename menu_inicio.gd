@@ -58,6 +58,9 @@ extends Control
 @onready var _boton_jugar: Button = $BotonJugar
 @onready var _boton_cinematica: Button = $BotonCinematica
 @onready var _boton_comic: Button = $BotonComic
+@onready var _pantalla_carga: Control = $PantallaCarga
+@onready var _barra_carga: TextureProgressBar = $PantallaCarga/BarraCarga
+@onready var _porcentaje_carga: Label = $PantallaCarga/PorcentajeCarga
 
 
 # -----------------------------------------------------------------------------
@@ -90,6 +93,13 @@ var _temblando: bool = false
 
 ## Tiempo acumulado para calcular el temblor.
 var _tiempo_temblor: float = 0.0
+
+## Estado de la pantalla de carga asíncrona.
+var _cargando_escena: bool = false
+var _ruta_carga: String = ""
+var _progreso_visual: float = 0.0
+var _tiempo_carga: float = 0.0
+const DURACION_MINIMA_CARGA: float = 0.55
 
 
 # -----------------------------------------------------------------------------
@@ -128,9 +138,12 @@ func _ready() -> void:
 	_fundir_fade(0.0)
 
 
-## Calcula el temblor del botón armado. Solo se ejecuta mientras _temblando
-## es verdadero; el resto del tiempo el proceso está desactivado.
+## Calcula el temblor del botón armado o el progreso de la pantalla de carga.
 func _process(delta: float) -> void:
+	if _cargando_escena:
+		_actualizar_carga(delta)
+		return
+
 	if not _temblando or _boton_armado == null:
 		return
 
@@ -237,18 +250,70 @@ func _ir_a(escena: String) -> void:
 	_fundir_fade(1.0, _cambiar_escena.bind(escena))
 
 
-## Carga la escena una vez terminado el fundido a negro.
+## Inicia la pantalla de carga con barra de progreso tras el fundido a negro.
 func _cambiar_escena(escena: String) -> void:
-	var error := get_tree().change_scene_to_file(escena)
+	var err := ResourceLoader.load_threaded_request(escena)
+	if err != OK:
+		# Respaldo directo si no se pudo iniciar la carga en segundo plano.
+		var error := get_tree().change_scene_to_file(escena)
+		if error != OK:
+			push_error("No se pudo cargar la escena: %s" % escena)
+			_recuperar_menu_tras_error()
+		return
 
-	# Si la escena no existe o está dañada, se informa y se vuelve a mostrar
-	# el menú en lugar de dejar la pantalla en negro.
-	if error != OK:
-		push_error("No se pudo cargar la escena: %s" % escena)
-		_cambiando = false
-		_bloquear_botones(false)
-		_restaurar_posiciones()
-		_fundir_fade(0.0)
+	_ruta_carga = escena
+	_cargando_escena = true
+	_progreso_visual = 0.0
+	_tiempo_carga = 0.0
+	_barra_carga.value = 0.0
+	_porcentaje_carga.text = "0%"
+	_pantalla_carga.visible = true
+	_fade.color.a = 0.0
+	set_process(true)
+
+
+## Avanza suavemente la barra dorada de carga mientras se carga la escena.
+func _actualizar_carga(delta: float) -> void:
+	_tiempo_carga += delta
+	var progreso := []
+	var estado := ResourceLoader.load_threaded_get_status(_ruta_carga, progreso)
+
+	var progreso_real := 0.0
+	if progreso.size() > 0:
+		progreso_real = clampf(float(progreso[0]), 0.0, 1.0)
+	if estado == ResourceLoader.THREAD_LOAD_LOADED:
+		progreso_real = 1.0
+
+	var progreso_tiempo := clampf(_tiempo_carga / DURACION_MINIMA_CARGA, 0.0, 1.0)
+	var objetivo := minf(progreso_real, progreso_tiempo) * 100.0
+	_progreso_visual = move_toward(_progreso_visual, objetivo, 220.0 * delta)
+	_barra_carga.value = _progreso_visual
+	_porcentaje_carga.text = "%d%%" % roundi(_progreso_visual)
+
+	if estado == ResourceLoader.THREAD_LOAD_FAILED or estado == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		push_error("No se pudo cargar la escena: %s" % _ruta_carga)
+		_recuperar_menu_tras_error()
+		return
+
+	if estado == ResourceLoader.THREAD_LOAD_LOADED and _progreso_visual >= 99.5:
+		_cargando_escena = false
+		set_process(false)
+		var empaquetada := ResourceLoader.load_threaded_get(_ruta_carga) as PackedScene
+		if empaquetada == null or get_tree().change_scene_to_packed(empaquetada) != OK:
+			push_error("No se pudo abrir la escena cargada: %s" % _ruta_carga)
+			_recuperar_menu_tras_error()
+
+
+## Restaura el menú si falla la carga de la escena destino.
+func _recuperar_menu_tras_error() -> void:
+	_cargando_escena = false
+	_ruta_carga = ""
+	_pantalla_carga.visible = false
+	_cambiando = false
+	_bloquear_botones(false)
+	_restaurar_posiciones()
+	set_process(false)
+	_fundir_fade(0.0)
 
 
 # -----------------------------------------------------------------------------
