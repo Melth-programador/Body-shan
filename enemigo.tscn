@@ -1,0 +1,562 @@
+[gd_scene format=3 uid="uid://dec1qlanyuawr"]
+
+[ext_resource type="Script" uid="uid://c2o3r2tqu3l3w" path="res://enemigo.gd" id="1_enemigo"]
+[ext_resource type="Texture2D" uid="uid://cjoay5ajcu7pq" path="res://ropa a Rugada.jpg" id="2_a5tj2"]
+[ext_resource type="Texture2D" uid="uid://cvhb2tj588ug8" path="res://textura de sapato.jpg" id="3_bnx68"]
+[ext_resource type="Texture2D" uid="uid://nf3hiuff64ko" path="res://arbol2_2.jpg" id="4_j8qs0"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_8htwk"]
+radius = 0.63964844
+height = 2.4887695
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_moxti"]
+albedo_texture = ExtResource("2_a5tj2")
+
+[sub_resource type="BoxMesh" id="BoxMesh_becj5"]
+material = SubResource("StandardMaterial3D_moxti")
+size = Vector3(1.4398804, 1.3916016, 0.47851563)
+
+[sub_resource type="StandardMaterial3D" id="Mat_enemigo"]
+albedo_color = Color(0.85, 0.08, 0.08, 1)
+metallic = 0.15
+roughness = 0.3
+emission_enabled = true
+emission = Color(0.55, 0.02, 0.02, 1)
+emission_energy_multiplier = 1.4
+
+[sub_resource type="SphereMesh" id="SphereMesh_enemigo"]
+material = SubResource("Mat_enemigo")
+radius = 0.55
+height = 1.1
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j8qs0"]
+albedo_texture = ExtResource("3_bnx68")
+
+[sub_resource type="BoxMesh" id="BoxMesh_a5tj2"]
+material = SubResource("StandardMaterial3D_j8qs0")
+size = Vector3(0.678833, 1.6965332, 0.49499512)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ypu82"]
+albedo_texture = ExtResource("2_a5tj2")
+
+[sub_resource type="BoxMesh" id="BoxMesh_moxti"]
+material = SubResource("StandardMaterial3D_ypu82")
+size = Vector3(0.61572266, 1.7754517, 0.55981445)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_57rph"]
+albedo_texture = ExtResource("4_j8qs0")
+
+[sub_resource type="BoxMesh" id="BoxMesh_57rph"]
+material = SubResource("StandardMaterial3D_57rph")
+size = Vector3(0.15332031, 0.12438965, 0.5102539)
+
+[sub_resource type="BoxMesh" id="BoxMesh_db8mt"]
+size = Vector3(0.039367676, 0.01651001, 0.3930664)
+
+[sub_resource type="StandardMaterial3D" id="Mat_barra_fondo"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.03, 0.03, 0.03, 0.85)
+
+[sub_resource type="QuadMesh" id="Quad_barra_fondo"]
+material = SubResource("Mat_barra_fondo")
+size = Vector2(0.9, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="Mat_barra_relleno"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.15, 0.9, 0.2, 1)
+
+[sub_resource type="QuadMesh" id="Quad_barra_relleno"]
+material = SubResource("Mat_barra_relleno")
+size = Vector2(0.9, 0.075)
+
+[sub_resource type="Animation" id="Animation_bnx68"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("pecho/pie izquierdo:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("pecho/pie izquierdo:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0.37671193, -1.4888577, -0.00456769)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("pecho/pie derecho:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(-0.38776278, -1.4888577, -0.009998873)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("pecho/pie derecho:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("pecho/brazo izquierdo:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(1.0235018, -0.21475196, 0.044072084)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("pecho/brazo izquierdo:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("pecho/brazo derecho:position")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(-1.0221364, -0.21475196, 0.030119091)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("pecho/brazo derecho:rotation")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("pecho/cabeza:rotation")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("pecho/cabeza:position")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(-0.0025939909, 1.2160387, 0.06445311)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("pecho:rotation")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, -0.15315685, 0)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("pecho:position")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0.0015122967, 1.128543, -0.037576165)]
+}
+
+[sub_resource type="Animation" id="Animation_57rph"]
+resource_name = "ataque1_3"
+length = 1.2666667
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("pecho/brazo derecho:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.28, 0.41, 0.58, 0.74, 0.89),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.18466888, 0.7807652, -1.2350364), Vector3(0.5133942, 0.5418747, -2.4420073), Vector3(0.5133942, 0.5418747, -2.4420073), Vector3(0.5133942, 0.5418747, -2.4420073), Vector3(0.3883227, 0.8860188, -2.199886), Vector3(0.38832268, 0.8860189, -2.199886), Vector3(0.88624436, 1.3154612, -2.3353286)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("pecho/brazo derecho:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.28, 0.41, 0.58, 0.74, 0.89),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-1.0221367, -0.21475232, 0.030119129), Vector3(-1.2712646, 0.77885675, 0.07940776), Vector3(-1.2712646, 0.77885675, 0.07940776), Vector3(-1.2712646, 0.77885675, 0.07940776), Vector3(-1.23015, 1.0277817, 0.4207729), Vector3(-1.1891016, 1.1962698, 0.7615884), Vector3(-0.70314467, 1.0988555, 0.7888385)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("pecho/brazo izquierdo:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.28, 0.41, 0.6, 0.74, 0.89),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.033828065, 0.0029148827, 0.17189334), Vector3(0.39968327, -0.029604366, 0.25246832), Vector3(0.39968327, -0.029604366, 0.25246832), Vector3(0.39968327, -0.029604366, 0.25246832), Vector3(0.39968327, -0.029604366, 0.25246832), Vector3(0.39968327, -0.029604366, 0.25246832), Vector3(0.60022724, -0.063249275, 0.24966155)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("pecho/brazo izquierdo:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.28, 0.41, 0.6, 0.74, 0.89),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1.0235019, -0.21475208, 0.04407207), Vector3(0.9751996, -0.2147528, -0.35697305), Vector3(0.9751996, -0.2147528, -0.35697305), Vector3(0.9751996, -0.2147528, -0.35697305), Vector3(0.9751996, -0.2147528, -0.35697305), Vector3(0.9751996, -0.2147528, -0.35697305), Vector3(0.9751994, -0.2147528, -0.35697305)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("pecho/pie izquierdo:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.28, 0.41, 0.6, 0.74, 0.89),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0.21038249, 0), Vector3(0.023185892, 0.21040691, 0.0021048738), Vector3(0.023185892, 0.21040691, 0.0021048738), Vector3(0.023185892, 0.21040691, 0.0021048738), Vector3(0.023185892, 0.21040691, 0.0021048738), Vector3(-0.62114024, 0.23125152, -0.06500087), Vector3(-0.6245214, 0.12570484, -0.31086951)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("pecho/pie izquierdo:position")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.28, 0.41, 0.6, 0.74, 0.89),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.37671205, -1.3087482, -0.004567705), Vector3(0.3767121, -1.3087485, -0.0045677125), Vector3(0.3767121, -1.3087485, -0.0045677125), Vector3(0.3767121, -1.3087485, -0.0045677125), Vector3(0.3767121, -1.3087485, -0.0045677125), Vector3(0.42251524, -1.247454, 0.37572366), Vector3(0.26107877, -1.4247304, 0.63222104)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("pecho/pie derecho:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.28, 0.41, 0.58, 0.6, 0.74, 0.89),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0.13591723, 0), Vector3(0, 0.13591723, 0), Vector3(0, 0.13591723, 0), Vector3(0, 0.13591723, 0), Vector3(0.4875842, 0.13803491, 0.00851349), Vector3(0, 0, 0), Vector3(0.7226244, 0.14126684, 0.014155871), Vector3(0.7226244, 0.14126684, 0.014155871)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("pecho/pie derecho:position")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.28, 0.41, 0.58, 0.6, 0.74, 0.89),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.3877629, -1.4092863, -0.009998865), Vector3(-0.3877629, -1.4092863, -0.009998865), Vector3(-0.3877629, -1.4092863, -0.009998865), Vector3(-0.3877629, -1.4092863, -0.009998865), Vector3(-0.414726, -1.5725317, -0.23386681), Vector3(-0.41925153, -1.5577363, -0.27144134), Vector3(-0.45093024, -1.4541688, -0.53446275), Vector3(-0.45093024, -1.4541688, -0.53446275)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("pecho:rotation")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.28, 0.41, 0.6, 0.74, 0.89),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.15315685, 0), Vector3(0, -0.15315685, 0), Vector3(0, -0.15315685, 0), Vector3(0, -0.15315685, 0), Vector3(0.5042638, -0.17514129, -0.08529037), Vector3(0.8378837, 0.06435356, 0.22537291)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("pecho:position")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.28, 0.41, 0.6, 0.74, 0.89),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.0015122967, 1.128543, -0.037576165), Vector3(0.0015122967, 1.128543, -0.037576165), Vector3(0.0015122967, 1.128543, -0.037576165), Vector3(0.0015122967, 1.128543, -0.037576165), Vector3(0.0015122967, 1.128543, 0.39214173), Vector3(0.0015122967, 1.128543, 0.39214173)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("pecho/cabeza:rotation")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 1, 1.2666667),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("pecho/cabeza:position")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 1, 1.2666667),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.0025939909, 1.2160387, 0.06445311), Vector3(-0.0025939909, 1.2160387, 0.06445311), Vector3(-0.0025939909, 1.2160387, 0.06445311)]
+}
+
+[sub_resource type="Animation" id="Animation_j8qs0"]
+resource_name = "caminar"
+length = 1.1333333
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("pecho/pie izquierdo:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.27, 0.43, 0.58, 0.83, 1.01),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.2594572, 0, 0), Vector3(0.45545503, 0, 0), Vector3(0.45545503, 0, 0), Vector3(0.16693522, 0, 0), Vector3(0.54608864, 0, 0), Vector3(-0.50076425, 0, 0), Vector3(-0.6365121, 0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("pecho/pie izquierdo:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.27, 0.43, 0.58, 0.83, 1.01),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.37671193, -1.4888577, -0.1307858), Vector3(0.37671193, -1.4888577, -0.39810002), Vector3(0.37671193, -1.4888577, -0.39810002), Vector3(0.37671193, -1.3689132, -0.23840089), Vector3(0.37671193, -1.2824856, 0.24056076), Vector3(0.37671193, -1.4857259, 0.81319785), Vector3(0.37671193, -1.4951266, 0.89356077)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("pecho/pie derecho:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.29, 0.43, 0.58, 0.83, 1.01),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.38776278, -1.4888577, 0.13194126), Vector3(-0.38776278, -1.4888577, 0.54842424), Vector3(-0.38776278, -1.4888577, 0.69358003), Vector3(-0.38776278, -1.3533192, 0.65969497), Vector3(-0.38776278, -1.3533192, -0.06459156), Vector3(-0.38776278, -1.4067199, -0.5413177), Vector3(-0.38776278, -1.4067197, -0.6806571)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("pecho/pie derecho:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.29, 0.43, 0.58, 0.83, 1.01),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.23189653, 0, 0), Vector3(-0.53888184, 0, 0), Vector3(-0.655329, 0, 0), Vector3(-0.20101897, 0, 0), Vector3(0.15629674, 0, 0), Vector3(0.519727, 0, 0), Vector3(0.7285142, 0, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("pecho/brazo izquierdo:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0.02, 0.17, 0.44, 0.62, 0.84, 1.05),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1.0235018, -0.21475196, 0.15679839), Vector3(1.0235018, -0.21475196, 0.3784325), Vector3(1.0235018, -0.21475196, 0.10012023), Vector3(1.0235018, -0.21475196, -0.108828306), Vector3(1.0235018, -0.21475196, -0.47668254), Vector3(1.0235018, -0.21475196, -0.49982685)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("pecho/brazo izquierdo:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0.02, 0.17, 0.44, 0.62, 0.84, 1.05),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.38115937, -0.014417781, 0.044330243), Vector3(-0.58320856, -0.016033527, 0.047796823), Vector3(-0.16261472, -0.01356194, 0.04116235), Vector3(0.18837601, -0.013624039, 0.036415108), Vector3(0.42523682, -0.014691497, 0.032905407), Vector3(0.6981317, -0.017453292, 0.017453292)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("pecho/brazo derecho:position")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0.02, 0.17, 0.29, 0.44, 0.62, 0.84, 1.05),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-1.0221364, -0.21475196, 0.030119091), Vector3(-1.0221364, -0.21475196, -0.2286696), Vector3(-1.0221364, -0.21475196, -0.4878893), Vector3(-1.0221364, -0.21475196, -0.2331727), Vector3(-1.0221364, -0.21475196, 0.1653853), Vector3(-1.0221364, -0.21475196, 0.45825565), Vector3(-1.0221364, -0.21475196, 0.6129897)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("pecho/brazo derecho:rotation")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0.02, 0.17, 0.29, 0.44, 0.62, 0.84, 1.05),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.124605425, 0, 0), Vector3(0.42808297, 0, 0), Vector3(0.7931028, 0, 0), Vector3(0.27624083, 0, 0), Vector3(-0.22482705, 0, 0), Vector3(-0.5789071, 0, 0), Vector3(-0.7194403, 0, 0)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("pecho/cabeza:rotation")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 1.1333333),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("pecho/cabeza:position")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 1.1333333),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(-0.0025939909, 1.2160387, 0.06445311), Vector3(-0.0025939909, 1.2160387, 0.06445311)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_57rph"]
+_data = {
+&"RESET": SubResource("Animation_bnx68"),
+&"ataque1_3": SubResource("Animation_57rph"),
+&"caminar": SubResource("Animation_j8qs0")
+}
+
+[node name="Enemigo" type="CharacterBody3D" unique_id=1011579048]
+collision_layer = 3
+script = ExtResource("1_enemigo")
+
+[node name="Colision" type="CollisionShape3D" parent="." unique_id=1882990916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.135855, 0)
+visible = false
+shape = SubResource("CapsuleShape3D_8htwk")
+
+[node name="pecho" type="MeshInstance3D" parent="." unique_id=1623437854]
+transform = Transform3D(0.57617575, 0, -0.06939563, 0, 0.5217663, 0, 0.08894179, 0, 0.44955337, 0.0015122967, 1.128543, -0.037576165)
+mesh = SubResource("BoxMesh_becj5")
+
+[node name="cabeza" type="MeshInstance3D" parent="pecho" unique_id=230640903]
+transform = Transform3D(1.045, 0, 0, 0, 1.045, 0, 0, 0, 1.1606544, -0.0025939909, 1.2160387, 0.06445311)
+mesh = SubResource("SphereMesh_enemigo")
+
+[node name="pie derecho" type="MeshInstance3D" parent="pecho" unique_id=938184714]
+transform = Transform3D(1.0000002, 0, 0, 0, 1.0000006, 0, 0, 0, 1.0000005, -0.38776278, -1.4888577, -0.009998873)
+mesh = SubResource("BoxMesh_a5tj2")
+
+[node name="pie izquierdo" type="MeshInstance3D" parent="pecho" unique_id=1245779376]
+transform = Transform3D(1.0000005, 0, 0, 0, 1.0000008, 0, 0, 0, 1.0000002, 0.37671193, -1.4888577, -0.00456769)
+mesh = SubResource("BoxMesh_a5tj2")
+
+[node name="brazo derecho" type="MeshInstance3D" parent="pecho" unique_id=429446732]
+transform = Transform3D(1.0000007, 0, 0, 0, 1.0000006, 0, 0, 0, 1.0000006, -1.0221364, -0.21475196, 0.030119091)
+mesh = SubResource("BoxMesh_moxti")
+
+[node name="mango del cuchillo" type="MeshInstance3D" parent="pecho/brazo derecho" unique_id=489968028]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07488167, -0.83202696, 0.24487305)
+mesh = SubResource("BoxMesh_57rph")
+
+[node name="punta del cuchillo" type="MeshInstance3D" parent="pecho/brazo derecho/mango del cuchillo" unique_id=2073595088]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0143533945, 0.003469348, 0.3034668)
+mesh = SubResource("BoxMesh_db8mt")
+
+[node name="punta del cuchillo2" type="MeshInstance3D" parent="pecho/brazo derecho/mango del cuchillo/punta del cuchillo" unique_id=1767045523]
+transform = Transform3D(0.9923669, 0, -0.123319454, 0, 1, 0, 0.123319454, 0, 0.9923669, 0.029087782, 0, 0)
+mesh = SubResource("BoxMesh_db8mt")
+
+[node name="brazo izquierdo" type="MeshInstance3D" parent="pecho" unique_id=436859620]
+transform = Transform3D(0.99999994, 0, 0, 0, 1.0000004, 0, 0, 0, 1.0000004, 1.0235018, -0.21475196, 0.044072084)
+mesh = SubResource("BoxMesh_moxti")
+
+[node name="BarraVida" type="Node3D" parent="." unique_id=1549228349]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7212515, 0)
+
+[node name="Fondo" type="MeshInstance3D" parent="BarraVida" unique_id=367694593]
+mesh = SubResource("Quad_barra_fondo")
+
+[node name="Relleno" type="MeshInstance3D" parent="BarraVida" unique_id=2130938410]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.003)
+mesh = SubResource("Quad_barra_relleno")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=843980201]
+libraries/ = SubResource("AnimationLibrary_57rph")
+autoplay = &"caminar"
