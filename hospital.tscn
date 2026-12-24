@@ -1,0 +1,1110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://b02sopgykoftt" path="res://escenario.gd" id="1_escenario"]
+[ext_resource type="Script" uid="uid://cw6p33q36rgmm" path="res://personaje.gd" id="2_personaje"]
+[ext_resource type="PackedScene" uid="uid://cawqy06asawru" path="res://personaje (v.0,15).tscn" id="3_modelo"]
+[ext_resource type="Script" uid="uid://dawcw520ahx6l" path="res://camara.gd" id="4_camara"]
+[ext_resource type="Script" uid="uid://bbtoqgt6glixs" path="res://joystick.gd" id="5_joystick"]
+[ext_resource type="Script" uid="uid://i23f07ebavgv" path="res://mobile_controls.gd" id="6_mobile"]
+[ext_resource type="Texture2D" uid="uid://csu0simw4jlmv" path="res://pasto.jpg" id="7_pasto"]
+[ext_resource type="Texture2D" uid="uid://b2adtsdd0x8kc" path="res://piso ladrillado.jpg" id="8_ladrillo"]
+[ext_resource type="Texture2D" uid="uid://dgddxhuh1mjmx" path="res://escalera(textura)1.jpg" id="9_escalera"]
+[ext_resource type="Texture2D" uid="uid://dhy1psq5vkr7b" path="res://botón de saltar .png" id="10_salto"]
+[ext_resource type="Texture2D" uid="uid://b16bpnk4r65r7" path="res://botón de correr .png" id="11_correr"]
+[ext_resource type="Texture2D" uid="uid://n6rhw4i7lj5c" path="res://arbol1_2.png" id="12_arbol1"]
+[ext_resource type="Texture2D" uid="uid://nf3hiuff64ko" path="res://arbol2_2.jpg" id="13_arbol2"]
+[ext_resource type="PackedScene" uid="uid://dec1qlanyuawr" path="res://enemigo.tscn" id="14_enemigo"]
+[ext_resource type="Texture2D" uid="uid://uyojakqjrj1a" path="res://agacharse boton.png" id="15_agacharse"]
+[ext_resource type="Texture2D" uid="uid://curupaddg33j3" path="res://pegado ala pared boton.png" id="16_pared"]
+[ext_resource type="Texture2D" uid="uid://bg5fwpdbdcshi" path="res://botón de disparo.png" id="17_dskj7"]
+[ext_resource type="PackedScene" uid="uid://ch8mlm3v5wx88" path="res://estructura 1.tscn" id="17_estructura"]
+[ext_resource type="Texture2D" uid="uid://dvrd4ehpvibnk" path="res://varra(negra).png" id="18_barra_fondo"]
+[ext_resource type="Texture2D" uid="uid://7f2u40h3qjwa" path="res://recarga.png" id="19_743ru"]
+[ext_resource type="Texture2D" uid="uid://brtiofdbv4oy0" path="res://rastro de vida(NEW).png" id="19_barra_vida"]
+[ext_resource type="Texture2D" uid="uid://bybresi4t78vj" path="res://barra transparente.png" id="20_barra_marco"]
+[ext_resource type="Texture2D" uid="uid://bm4inxvnd2bl8" path="res://bala de rastro(NEW).png" id="21_icono_bala"]
+[ext_resource type="Script" path="res://pasillo_hospital.gd" id="90_pasillo"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_jugador"]
+radius = 0.5366211
+height = 2.4258423
+
+[sub_resource type="StandardMaterial3D" id="Mat_pasto"]
+albedo_color = Color(0.92, 0.9, 0.78, 1)
+albedo_texture = ExtResource("7_pasto")
+uv1_scale = Vector3(0.3, 0.3, 0.3)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_cubo"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_cubo"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_ladrillo"]
+albedo_color = Color(1, 0.95, 0.9, 1)
+albedo_texture = ExtResource("8_ladrillo")
+roughness = 0.9
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="Mat_madera"]
+albedo_texture = ExtResource("13_arbol2")
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tronco"]
+top_radius = 0.25
+bottom_radius = 0.35
+height = 2.2
+radial_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="Mat_hoja"]
+transparency = 2
+alpha_scissor_threshold = 0.35
+alpha_antialiasing_mode = 0
+cull_mode = 2
+albedo_color = Color(0.92, 0.95, 0.8, 1)
+albedo_texture = ExtResource("12_arbol1")
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="SphereMesh" id="SphereMesh_copa"]
+radius = 1.4
+height = 2.2
+radial_segments = 12
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="Mat_piedra"]
+albedo_color = Color(0.72, 0.7, 0.66, 1)
+albedo_texture = ExtResource("9_escalera")
+roughness = 0.95
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="Mat_dorado"]
+albedo_color = Color(1, 0.78, 0.25, 1)
+metallic = 0.7
+roughness = 0.35
+emission_enabled = true
+emission = Color(1, 0.62, 0.12, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_orbe"]
+radius = 0.7
+height = 1.4
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="Mat_escalera"]
+albedo_color = Color(0.95, 0.92, 0.88, 1)
+albedo_texture = ExtResource("9_escalera")
+roughness = 0.9
+uv1_scale = Vector3(0.7, 0.7, 0.7)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxBotonNormal"]
+bg_color = Color(0.07058824, 0.05490196, 0.043137256, 0.6)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.78, 0.35, 0.85)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxBotonPressed"]
+bg_color = Color(0.3137255, 0.2, 0.05882353, 0.9)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.92, 0.65, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxBotonHover"]
+bg_color = Color(0.16078432, 0.11764706, 0.07058824, 0.75)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.86, 0.5, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxDisparoNormal"]
+bg_color = Color(0.47843137, 0.08627451, 0.05490196, 0.85)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.78039217, 0.34901962, 0.95)
+corner_radius_top_left = 48
+corner_radius_top_right = 48
+corner_radius_bottom_right = 48
+corner_radius_bottom_left = 48
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxDisparoPressed"]
+bg_color = Color(0.78039217, 0.21960784, 0.07058824, 0.95)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.94509804, 0.7529412, 1)
+corner_radius_top_left = 48
+corner_radius_top_right = 48
+corner_radius_bottom_right = 48
+corner_radius_bottom_left = 48
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxDisparoHover"]
+bg_color = Color(0.6392157, 0.12941177, 0.05882353, 0.9)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.87058824, 0.56078434, 1)
+corner_radius_top_left = 48
+corner_radius_top_right = 48
+corner_radius_bottom_right = 48
+corner_radius_bottom_left = 48
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxPanelAjustes"]
+content_margin_left = 32.0
+content_margin_top = 26.0
+content_margin_right = 32.0
+content_margin_bottom = 26.0
+bg_color = Color(0.07058824, 0.05490196, 0.043137256, 0.94)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.78, 0.35, 0.92)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_size = 16
+
+[sub_resource type="StyleBoxLine" id="StyleBoxSeparadorAjustes"]
+color = Color(1, 0.78, 0.35, 0.35)
+thickness = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxSliderFondo"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.16, 0.12, 0.08, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.65, 0.48, 0.2, 0.65)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxSliderRelleno"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.95, 0.72, 0.25, 0.95)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxSliderRellenoHover"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(1, 0.84, 0.4, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxAjusteBotonNormal"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.11372549, 0.08627451, 0.0627451, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.78, 0.35, 0.85)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxAjusteBotonPressed"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.3137255, 0.2, 0.05882353, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.92, 0.65, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxAjusteBotonHover"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.1882353, 0.13725491, 0.08235294, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.86, 0.5, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_2tskj"]
+
+[sub_resource type="Sky" id="Sky_dskj7"]
+sky_material = SubResource("PanoramaSkyMaterial_2tskj")
+
+[sub_resource type="Environment" id="Entorno"]
+background_mode = 1
+background_color = Color(0.03, 0.035, 0.025, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.35, 0.36, 0.28, 1)
+ambient_light_energy = 0.42
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.55, 0.55, 0.42, 1)
+fog_density = 0.024
+
+[node name="Escenario" type="Node3D" unique_id=154654869]
+script = ExtResource("1_escenario")
+
+[node name="Jugador" type="CharacterBody3D" parent="." unique_id=1560408818 groups=["player"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 25)
+script = ExtResource("2_personaje")
+
+[node name="Colision" type="CollisionShape3D" parent="Jugador" unique_id=1356819391]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2129211, 0)
+shape = SubResource("CapsuleShape_jugador")
+
+[node name="Node3D" parent="Jugador" unique_id=140242520 instance=ExtResource("3_modelo")]
+transform = Transform3D(0.005745582, -1.9354047e-09, 0.66497517, -0.04270513, 0.66362727, 0.00036898686, -0.6636025, -0.042706724, 0.0057337205, -0.0014512539, 0.053322785, 0.14618492)
+
+[node name="ArmaMano" type="Node3D" parent="Jugador" unique_id=418779836]
+transform = Transform3D(-2.1855694e-08, 0, 0.5, 0, 0.5, 0, -0.5, 0, -2.1855694e-08, 0.30573076, 1.2701406, -0.12000084)
+
+[node name="Punta" type="Node3D" parent="Jugador/ArmaMano" unique_id=441345231]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6915054, 0.5650091, -0.25055405)
+
+[node name="Camara" type="Camera3D" parent="." unique_id=1132447856]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 29)
+current = true
+script = ExtResource("4_camara")
+
+[node name="Mundo" type="Node3D" parent="." unique_id=1999000001]
+script = ExtResource("90_pasillo")
+
+[node name="VirtualJoystick" type="VirtualJoystick" parent="." unique_id=1852493044]
+self_modulate = Color(0.98978823, 0.98978823, 0.9897881, 1)
+anchors_preset = -1
+anchor_left = 0.139
+anchor_top = 0.758
+anchor_right = 0.139
+anchor_bottom = 0.758
+offset_left = -200.12802
+offset_top = -195.18402
+offset_right = 199.87198
+offset_bottom = 194.81598
+joystick_mode = 1
+joystick_size = 235.0
+tip_size = 95.0
+deadzone_ratio = 0.15
+clampzone_ratio = 0.93
+action_left = &"move_left"
+action_right = &"move_right"
+action_up = &"move_forward"
+action_down = &"move_back"
+script = ExtResource("5_joystick")
+
+[node name="MobileControls" type="Control" parent="." unique_id=1978531939]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_mobile")
+
+[node name="JumpButton" type="Button" parent="MobileControls" unique_id=1514296049]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.067
+anchor_top = 0.947
+anchor_right = 1.067
+anchor_bottom = 0.947
+offset_left = -253.18402
+offset_top = -362.656
+offset_right = 140.81592
+offset_bottom = 28.343994
+grow_horizontal = 0
+grow_vertical = 0
+scale = Vector2(0.372, 0.372)
+theme_override_colors/font_disabled_color = Color(0, 0, 0, 0.5019608)
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 0.6901961)
+theme_override_font_sizes/font_size = 26
+icon = ExtResource("10_salto")
+flat = true
+
+[node name="SprintButton" type="Button" parent="MobileControls" unique_id=2007209663]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.105
+anchor_top = 0.5
+anchor_right = 1.105
+anchor_bottom = 0.5
+offset_left = -597.95996
+offset_top = 162.0
+offset_right = -182.95996
+offset_bottom = 573.0
+grow_horizontal = 0
+grow_vertical = 2
+scale = Vector2(0.373, 0.373)
+theme_override_colors/font_disabled_color = Color(0, 0, 0, 0.5)
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 0.6901961)
+theme_override_colors/icon_disabled_color = Color(0, 0, 0, 0.4)
+theme_override_font_sizes/font_size = 26
+icon = ExtResource("11_correr")
+flat = true
+
+[node name="CrouchButton" type="Button" parent="MobileControls" unique_id=239072265]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.067
+anchor_top = 0.947
+anchor_right = 1.067
+anchor_bottom = 0.947
+offset_left = -252.18408
+offset_top = -124.656006
+offset_right = 141.81592
+offset_bottom = 266.344
+grow_horizontal = 0
+grow_vertical = 0
+scale = Vector2(0.373, 0.373)
+theme_override_colors/font_color = Color(1, 0.92156863, 0.7529412, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.94509804, 0.8, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_pressed_color = Color(1, 0.95, 0.75, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxBotonNormal")
+theme_override_styles/pressed = SubResource("StyleBoxBotonPressed")
+theme_override_styles/hover = SubResource("StyleBoxBotonHover")
+theme_override_styles/focus = SubResource("StyleBoxBotonNormal")
+icon = ExtResource("15_agacharse")
+flat = true
+expand_icon = true
+
+[node name="WallJumpButton" type="Button" parent="MobileControls" unique_id=1098163952]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.067
+anchor_top = 0.947
+anchor_right = 1.067
+anchor_bottom = 0.947
+offset_left = -548.1841
+offset_top = -357.656
+offset_right = -154.18408
+offset_bottom = 33.343994
+grow_horizontal = 0
+grow_vertical = 0
+scale = Vector2(0.363, 0.363)
+theme_override_colors/font_color = Color(1, 0.92156863, 0.7529412, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.94509804, 0.8, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_pressed_color = Color(1, 0.95, 0.75, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxBotonNormal")
+theme_override_styles/pressed = SubResource("StyleBoxBotonPressed")
+theme_override_styles/hover = SubResource("StyleBoxBotonHover")
+theme_override_styles/focus = SubResource("StyleBoxBotonNormal")
+icon = ExtResource("16_pared")
+flat = true
+expand_icon = true
+
+[node name="ShootButton" type="Button" parent="MobileControls" unique_id=1876215533]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.749
+anchor_top = 0.57100004
+anchor_right = 0.869
+anchor_bottom = 0.785
+offset_left = 0.15197754
+offset_top = -0.008026123
+offset_right = 57.911987
+offset_bottom = 58.319977
+grow_horizontal = 0
+grow_vertical = 0
+scale = Vector2(0.705, 0.705)
+theme_override_colors/font_color = Color(1, 0.94509804, 0.8509804, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("StyleBoxDisparoNormal")
+theme_override_styles/pressed = SubResource("StyleBoxDisparoPressed")
+theme_override_styles/hover = SubResource("StyleBoxDisparoHover")
+theme_override_styles/focus = SubResource("StyleBoxDisparoNormal")
+icon = ExtResource("17_dskj7")
+
+[node name="WeaponButton" type="Button" parent="MobileControls" unique_id=1942856103]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.037
+anchor_top = 0.13000001
+anchor_right = 0.24700001
+anchor_bottom = 0.312
+offset_left = 0.37600327
+offset_top = -0.23999786
+offset_right = 97.45593
+offset_bottom = 47.82399
+grow_horizontal = 0
+grow_vertical = 0
+scale = Vector2(0.713, 0.713)
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 0.92156863, 0.7529412, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.94509804, 0.8, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxBotonNormal")
+theme_override_styles/pressed = SubResource("StyleBoxBotonPressed")
+theme_override_styles/hover = SubResource("StyleBoxBotonHover")
+theme_override_styles/focus = SubResource("StyleBoxBotonNormal")
+
+[node name="ReloadButton" type="Button" parent="MobileControls" unique_id=1942856104]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.597
+anchor_top = 0.591
+anchor_right = 0.69500005
+anchor_bottom = 0.762
+offset_left = 0.25598145
+offset_top = 0.031982422
+offset_right = 83.359924
+offset_bottom = 82.224
+grow_horizontal = 0
+grow_vertical = 0
+scale = Vector2(0.573, 0.573)
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 0.92156863, 0.7529412, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.94509804, 0.8, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.75, 0.7, 0.6, 0.55)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxBotonNormal")
+theme_override_styles/pressed = SubResource("StyleBoxBotonPressed")
+theme_override_styles/hover = SubResource("StyleBoxBotonHover")
+theme_override_styles/disabled = SubResource("StyleBoxBotonNormal")
+theme_override_styles/focus = SubResource("StyleBoxBotonNormal")
+icon = ExtResource("19_743ru")
+
+[node name="Interfaz" type="Control" parent="." unique_id=1407798420]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DanoFlash" type="ColorRect" parent="Interfaz" unique_id=43044874]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.75, 0.02, 0.02, 0.35)
+
+[node name="BotonMenu" type="Button" parent="Interfaz" unique_id=898764605]
+visible = false
+custom_minimum_size = Vector2(140, 44)
+layout_mode = 1
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 160.0
+offset_bottom = 64.0
+theme_override_font_sizes/font_size = 20
+text = "◂ MENÚ"
+
+[node name="BotonAjustes" type="Button" parent="Interfaz" unique_id=1845000001]
+custom_minimum_size = Vector2(196, 44)
+layout_mode = 1
+offset_left = 65.0
+offset_top = 15.0
+offset_right = 265.0
+offset_bottom = 59.0
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 0.92156863, 0.7529412, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.94509804, 0.8, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxBotonNormal")
+theme_override_styles/pressed = SubResource("StyleBoxBotonPressed")
+theme_override_styles/hover = SubResource("StyleBoxBotonHover")
+theme_override_styles/focus = SubResource("StyleBoxBotonNormal")
+text = "⚙ AJUSTES"
+
+[node name="BarraVida" type="TextureProgressBar" parent="Interfaz" unique_id=1845000030]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -806.0
+offset_top = 592.0
+offset_right = -566.0
+offset_bottom = 628.0
+grow_horizontal = 0
+mouse_filter = 2
+max_value = 5.0
+step = 0.01
+value = 5.0
+nine_patch_stretch = true
+texture_under = ExtResource("18_barra_fondo")
+texture_over = ExtResource("20_barra_marco")
+texture_progress = ExtResource("19_barra_vida")
+
+[node name="Vida" type="Label" parent="Interfaz" unique_id=1294414117]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -804.0
+offset_top = 591.0
+offset_right = -564.0
+offset_bottom = 627.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.15, 0.02, 0.02, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "5 / 5"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="IconoBala" type="TextureRect" parent="Interfaz" unique_id=1845000031]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -196.0
+offset_top = 69.0
+offset_right = -132.0
+offset_bottom = 97.0
+grow_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("21_icono_bala")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Municion" type="Label" parent="Interfaz" unique_id=1856231044]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.80100006
+anchor_top = 0.09900001
+anchor_right = 0.99200004
+anchor_bottom = 0.157
+offset_left = 0.2479248
+offset_top = -0.15200806
+offset_right = 0.21594238
+offset_bottom = 0.26399994
+grow_horizontal = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.02, 0.02, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "40 / 40"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Objetivo" type="Label" parent="Interfaz" unique_id=697393747]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -320.0
+offset_top = 92.0
+offset_right = 320.0
+offset_bottom = 136.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.921569, 0.752941, 1)
+theme_override_colors/font_outline_color = Color(0.109804, 0.0588235, 0.0156863, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 26
+text = "Llega al orbe del templo"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AvisoSecreto" type="Label" parent="Interfaz" unique_id=609589397]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 146.0
+offset_right = 280.0
+offset_bottom = 190.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.85098, 0.447059, 1)
+theme_override_colors/font_outline_color = Color(0.109804, 0.0588235, 0.0156863, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 28
+text = "SECRETO ENCONTRADO"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Version" type="Label" parent="Interfaz" unique_id=1591932732]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -44.0
+offset_right = 320.0
+offset_bottom = -14.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 0.6)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 16
+text = "versión.V(0,39)"
+
+[node name="Mensaje" type="Control" parent="Interfaz" unique_id=1936384471]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FondoMensaje" type="ColorRect" parent="Interfaz/Mensaje" unique_id=201745828]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.45)
+
+[node name="Titulo" type="Label" parent="Interfaz/Mensaje" unique_id=536416423]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -420.0
+offset_top = -96.0
+offset_right = 420.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.8509804, 0.44705883, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/shadow_offset_x = 4
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 60
+text = "¡META ALCANZADA!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Subtitulo" type="Label" parent="Interfaz/Mensaje" unique_id=1449822037]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -420.0
+offset_top = 16.0
+offset_right = 420.0
+offset_bottom = 64.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.9490196, 0.84705883, 0.95)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
+text = "Llegaste a la torre de Body Shan"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Mira" type="Control" parent="Interfaz" unique_id=1726349801]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FondoHorizontal" type="ColorRect" parent="Interfaz/Mira" unique_id=1203948576]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -17.0
+offset_top = -3.5
+offset_right = 17.0
+offset_bottom = 3.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.02, 0.02, 0.85)
+
+[node name="FondoVertical" type="ColorRect" parent="Interfaz/Mira" unique_id=1203948577]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -3.5
+offset_top = -17.0
+offset_right = 3.5
+offset_bottom = 17.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.02, 0.02, 0.85)
+
+[node name="Horizontal" type="ColorRect" parent="Interfaz/Mira" unique_id=1203948578]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -15.0
+offset_top = -1.5
+offset_right = 15.0
+offset_bottom = 1.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.95, 0.06, 0.06, 0.95)
+
+[node name="Vertical" type="ColorRect" parent="Interfaz/Mira" unique_id=1203948579]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -1.5
+offset_top = -15.0
+offset_right = 1.5
+offset_bottom = 15.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.95, 0.06, 0.06, 0.95)
+
+[node name="PanelAjustes" type="Control" parent="Interfaz" unique_id=1845000002]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="FondoOscuro" type="ColorRect" parent="Interfaz/PanelAjustes" unique_id=1845000003]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.015, 0.01, 0.65)
+
+[node name="Contenedor" type="PanelContainer" parent="Interfaz/PanelAjustes" unique_id=1845000004]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -185.0
+offset_right = 260.0
+offset_bottom = 185.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxPanelAjustes")
+
+[node name="Contenido" type="VBoxContainer" parent="Interfaz/PanelAjustes/Contenedor" unique_id=1845000005]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Titulo" type="Label" parent="Interfaz/PanelAjustes/Contenedor/Contenido" unique_id=1845000006]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8509804, 0.44705883, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 30
+text = "CONFIGURACIÓN"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Separador" type="HSeparator" parent="Interfaz/PanelAjustes/Contenedor/Contenido" unique_id=1845000007]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxSeparadorAjustes")
+
+[node name="SeccionVolumen" type="VBoxContainer" parent="Interfaz/PanelAjustes/Contenedor/Contenido" unique_id=1845000008]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CabeceraVolumen" type="HBoxContainer" parent="Interfaz/PanelAjustes/Contenedor/Contenido/SeccionVolumen" unique_id=1845000009]
+layout_mode = 2
+
+[node name="EtiquetaVolumen" type="Label" parent="Interfaz/PanelAjustes/Contenedor/Contenido/SeccionVolumen/CabeceraVolumen" unique_id=1845000010]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.94509804, 0.84705883, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+text = "Sonido (Volumen)"
+
+[node name="ValorVolumen" type="Label" parent="Interfaz/PanelAjustes/Contenedor/Contenido/SeccionVolumen/CabeceraVolumen" unique_id=1845000011]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+text = "100%"
+horizontal_alignment = 2
+
+[node name="SliderVolumen" type="HSlider" parent="Interfaz/PanelAjustes/Contenedor/Contenido/SeccionVolumen" unique_id=1845000012]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_styles/slider = SubResource("StyleBoxSliderFondo")
+theme_override_styles/grabber_area = SubResource("StyleBoxSliderRelleno")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxSliderRellenoHover")
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="SeccionSensibilidad" type="VBoxContainer" parent="Interfaz/PanelAjustes/Contenedor/Contenido" unique_id=1845000013]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CabeceraSensibilidad" type="HBoxContainer" parent="Interfaz/PanelAjustes/Contenedor/Contenido/SeccionSensibilidad" unique_id=1845000014]
+layout_mode = 2
+
+[node name="EtiquetaSensibilidad" type="Label" parent="Interfaz/PanelAjustes/Contenedor/Contenido/SeccionSensibilidad/CabeceraSensibilidad" unique_id=1845000015]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.94509804, 0.84705883, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+text = "Sensibilidad de cámara"
+
+[node name="ValorSensibilidad" type="Label" parent="Interfaz/PanelAjustes/Contenedor/Contenido/SeccionSensibilidad/CabeceraSensibilidad" unique_id=1845000016]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+text = "1.00x"
+horizontal_alignment = 2
+
+[node name="SliderSensibilidad" type="HSlider" parent="Interfaz/PanelAjustes/Contenedor/Contenido/SeccionSensibilidad" unique_id=1845000017]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_styles/slider = SubResource("StyleBoxSliderFondo")
+theme_override_styles/grabber_area = SubResource("StyleBoxSliderRelleno")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxSliderRellenoHover")
+min_value = 0.25
+max_value = 2.5
+step = 0.05
+value = 1.0
+
+[node name="Espaciador" type="Control" parent="Interfaz/PanelAjustes/Contenedor/Contenido" unique_id=1845000018]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="Botones" type="HBoxContainer" parent="Interfaz/PanelAjustes/Contenedor/Contenido" unique_id=1845000019]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="BotonRestablecer" type="Button" parent="Interfaz/PanelAjustes/Contenedor/Contenido/Botones" unique_id=1845000020]
+custom_minimum_size = Vector2(135, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 0.92156863, 0.7529412, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.94509804, 0.8, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxAjusteBotonNormal")
+theme_override_styles/pressed = SubResource("StyleBoxAjusteBotonPressed")
+theme_override_styles/hover = SubResource("StyleBoxAjusteBotonHover")
+theme_override_styles/focus = SubResource("StyleBoxAjusteBotonNormal")
+text = "Restablecer"
+
+[node name="BotonVolverMenu" type="Button" parent="Interfaz/PanelAjustes/Contenedor/Contenido/Botones" unique_id=1845000022]
+custom_minimum_size = Vector2(120, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 0.92156863, 0.7529412, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.94509804, 0.8, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxAjusteBotonNormal")
+theme_override_styles/pressed = SubResource("StyleBoxAjusteBotonPressed")
+theme_override_styles/hover = SubResource("StyleBoxAjusteBotonHover")
+theme_override_styles/focus = SubResource("StyleBoxAjusteBotonNormal")
+text = "Menú"
+
+[node name="BotonCerrar" type="Button" parent="Interfaz/PanelAjustes/Contenedor/Contenido/Botones" unique_id=1845000021]
+custom_minimum_size = Vector2(125, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 0.92156863, 0.7529412, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.94509804, 0.8, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.10980392, 0.05882353, 0.015686275, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxAjusteBotonNormal")
+theme_override_styles/pressed = SubResource("StyleBoxAjusteBotonPressed")
+theme_override_styles/hover = SubResource("StyleBoxAjusteBotonHover")
+theme_override_styles/focus = SubResource("StyleBoxAjusteBotonNormal")
+text = "Cerrar"
+
+[node name="Meta" type="Area3D" parent="." unique_id=1540397584]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -32)
+
+[node name="ColisionMeta" type="CollisionShape3D" parent="Meta" unique_id=232416374]
+transform = Transform3D(7, 0, 0, 0, 4, 0, 0, 0, 2.5, 0, 2, 0)
+shape = SubResource("BoxShape_cubo")
+
+[node name="Secreto" type="Area3D" parent="." unique_id=1614401772]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 1.2, 0)
+
+[node name="ColisionSecreto" type="CollisionShape3D" parent="Secreto" unique_id=2026495825]
+transform = Transform3D(3, 0, 0, 0, 2.5, 0, 0, 0, 3.5, 0, 0, 0)
+shape = SubResource("BoxShape_cubo")
+
+[node name="Sol" type="DirectionalLight3D" parent="." unique_id=1596559378]
+visible = false
+transform = Transform3D(0.8196079, 0.5217119, -0.236769, -0.45803067, 0.84492797, 0.27623293, 0.34416673, -0.11795524, 0.93146974, 0, 20, 0)
+layers = 1023
+light_color = Color(0.8937905, 0.928805, 1, 1)
+light_energy = 1.6
+shadow_enabled = true
+directional_shadow_max_distance = 60.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1955302991]
+environment = SubResource("Entorno")
+
+[node name="Enemigos" type="Node3D" parent="." unique_id=834018234]
+
+[node name="EnemigoHospital1" parent="Enemigos" unique_id=1999000100 instance=ExtResource("14_enemigo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.8, 8)
+
+[node name="EnemigoHospital2" parent="Enemigos" unique_id=1999000101 instance=ExtResource("14_enemigo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.8, 0)
+
+[node name="EnemigoHospital3" parent="Enemigos" unique_id=1999000102 instance=ExtResource("14_enemigo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -8)
+
+[node name="EnemigoHospital4" parent="Enemigos" unique_id=1999000103 instance=ExtResource("14_enemigo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.8, 24)
+
+[node name="EnemigoHospital5" parent="Enemigos" unique_id=1999000104 instance=ExtResource("14_enemigo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 0.8, 8)
+
+[node name="EnemigoHospital6" parent="Enemigos" unique_id=1999000105 instance=ExtResource("14_enemigo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.8, -8)
+
+[node name="EnemigoHospital7" parent="Enemigos" unique_id=1999000106 instance=ExtResource("14_enemigo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 0.8, -24)
+
+[node name="EnemigoHospital8" parent="Enemigos" unique_id=1999000107 instance=ExtResource("14_enemigo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.8, 24)
+
+[node name="EnemigoHospital9" parent="Enemigos" unique_id=1999000108 instance=ExtResource("14_enemigo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.8, 8)
+
+[node name="EnemigoHospital10" parent="Enemigos" unique_id=1999000109 instance=ExtResource("14_enemigo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0.8, -8)
+
+[node name="EnemigoHospital11" parent="Enemigos" unique_id=1999000110 instance=ExtResource("14_enemigo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.8, -16)
+
+[node name="EnemigoHospital12" parent="Enemigos" unique_id=1999000111 instance=ExtResource("14_enemigo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.8, -24)
+
+[node name="EnemigoHospital13" parent="Enemigos" unique_id=1999000112 instance=ExtResource("14_enemigo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.8, -24)
+
+[node name="EnemigoHospital14" parent="Enemigos" unique_id=1999000113 instance=ExtResource("14_enemigo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.8, -32)
+

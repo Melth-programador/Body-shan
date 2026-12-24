@@ -89,6 +89,8 @@ static func guardar(volumen: float, sensibilidad: float) -> void:
 	aplicar_volumen(_volumen_maestro)
 
 	var configuracion := ConfigFile.new()
+	# Cargamos primero para conservar otras secciones (por ejemplo "graficos").
+	configuracion.load(RUTA_ARCHIVO)
 	configuracion.set_value(SECCION_AUDIO, CLAVE_VOLUMEN_MAESTRO, _volumen_maestro)
 	configuracion.set_value(
 		SECCION_CONTROLES, CLAVE_SENSIBILIDAD_CAMARA, _sensibilidad_camara)

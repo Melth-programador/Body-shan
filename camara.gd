@@ -99,6 +99,9 @@ extends Camera3D
 ## (una por capa de colisión) y guarda la selección como máscara de bits.
 @export_flags_3d_physics var collision_mask: int = 1
 
+## Velocidad (rad/s) del apuntado cuando se desliza el botón de disparo tipo joystick.
+@export var stick_aim_speed: float = 1.4
+
 ## Distancia máxima (m) del rayo que calcula el punto al que apunta la mira.
 @export var aim_distance: float = 200.0
 
@@ -292,6 +295,19 @@ func add_look(relative: Vector2) -> void:
 	_yaw = wrapf(_yaw - relative.x * touch_sensitivity, -PI, PI)
 	_pitch = clampf(
 		_pitch + relative.y * touch_sensitivity,
+		deg_to_rad(min_pitch_degrees),
+		deg_to_rad(max_pitch_degrees))
+
+
+## Desplaza la mira de forma continua según la dirección normalizada [-1, 1] del
+## joystick integrado en el botón de disparo.
+func add_stick_aim(dir: Vector2, delta: float) -> void:
+	if _controls_blocked:
+		return
+
+	_yaw = wrapf(_yaw - dir.x * stick_aim_speed * _sensitivity_scale * delta, -PI, PI)
+	_pitch = clampf(
+		_pitch + dir.y * stick_aim_speed * 0.6 * _sensitivity_scale * delta,
 		deg_to_rad(min_pitch_degrees),
 		deg_to_rad(max_pitch_degrees))
 

@@ -58,6 +58,18 @@ var _shoot_button: Button = null
 var _weapon_button: Button = null
 var _reload_button: Button = null
 
+## Iconos del botón para sacar y guardar el arma.
+const ICONO_SACAR_ARMA := preload("res://sacar arma(1_2).png")
+const ICONO_GUARDAR_ARMA := preload("res://guardar arma(2_2).png")
+
+## Estado del joystick de apuntado integrado en el botón de disparo.
+const STICK_RADIO: float = 90.0
+const STICK_ZONA_MUERTA: float = 12.0
+var _stick_origen: Vector2 = Vector2.ZERO
+var _stick_indice: int = -1
+var _stick_dir: Vector2 = Vector2.ZERO
+var _stick_mouse_activo: bool = false
+
 
 # -----------------------------------------------------------------------------
 # MÉTODOS DEL CICLO DE VIDA
@@ -79,6 +91,23 @@ func _ready() -> void:
 	# El nodo completo (y sus botones) se muestra u oculta según lo anterior.
 	# Al ocultar el Control también se ocultan sus hijos.
 	visible = controls_visible
+
+	# Quita marcos/fondos amarillos y textos de los botones táctiles: solo PNG.
+	var estilo_vacio := StyleBoxEmpty.new()
+	for hijo in get_children():
+		if hijo is Button:
+			var boton := hijo as Button
+			for estado in ["normal", "pressed", "hover", "focus", "disabled", "hover_pressed"]:
+				boton.add_theme_stylebox_override(estado, estilo_vacio)
+			boton.text = ""
+			boton.expand_icon = true
+			boton.focus_mode = Control.FOCUS_NONE
+			boton.button_down.connect(func() -> void:
+				boton.modulate = Color(0.75, 0.75, 0.75, 1.0)
+			)
+			boton.button_up.connect(func() -> void:
+				boton.modulate = Color(1.0, 1.0, 1.0, 0.45 if boton.disabled else 1.0)
+			)
 
 	# El joystick es un nodo hermano: se oculta en escritorio para no estorbar
 	# con el ratón y se deja visible en móvil (o si se fuerza en PC).
@@ -104,12 +133,13 @@ func _ready() -> void:
 	if wall_jump_button:
 		wall_jump_button.button_down.connect(_on_wall_jump_button_down)
 
-	# Botón de disparo: se mantiene disparando mientras esté pulsado y solo
-	# se muestra cuando el jugador tiene el arma sacada.
+	# Botón de disparo: se mantiene disparando mientras esté pulsado, funciona
+	# también como joystick de apuntado y solo se muestra con el arma equipada.
 	_shoot_button = get_node_or_null("ShootButton") as Button
 	if _shoot_button:
 		_shoot_button.button_down.connect(_on_shoot_button_down)
 		_shoot_button.button_up.connect(_on_shoot_button_up)
+		_shoot_button.gui_input.connect(_on_shoot_gui_input)
 
 	# Botón de sacar / guardar arma.
 	_weapon_button = get_node_or_null("WeaponButton") as Button
@@ -137,6 +167,13 @@ func _ready() -> void:
 				int(jugador.call("get_ammo")),
 				int(jugador.call("get_magazine_size")),
 				bool(jugador.call("is_reloading")))
+
+
+func _process(delta: float) -> void:
+	if _stick_dir != Vector2.ZERO:
+		var cam := get_viewport().get_camera_3d()
+		if cam and cam.has_method("add_stick_aim"):
+			cam.call("add_stick_aim", _stick_dir, delta)
 
 
 ## _exit_tree() se ejecuta al salir de la escena. Si el botón de correr seguía
@@ -193,7 +230,55 @@ func _on_shoot_button_down() -> void:
 
 ## Deja de disparar al soltar el botón.
 func _on_shoot_button_up() -> void:
+	_reset_stick_aim()
 	get_tree().call_group("player", "set_touch_shoot", false)
+
+
+## Convierte el arrastre sobre el botón de disparo en dirección de apuntado.
+func _on_shoot_gui_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		var toque := event as InputEventScreenTouch
+		if toque.pressed:
+			if _stick_indice == -1:
+				_stick_indice = toque.index
+				_stick_origen = toque.position
+				_stick_dir = Vector2.ZERO
+		elif toque.index == _stick_indice:
+			_reset_stick_aim()
+	elif event is InputEventScreenDrag:
+		var arrastre := event as InputEventScreenDrag
+		if arrastre.index == _stick_indice:
+			_actualizar_stick_dir(arrastre.position)
+	elif not _is_touch_device:
+		if event is InputEventMouseButton:
+			var boton := event as InputEventMouseButton
+			if boton.button_index == MOUSE_BUTTON_LEFT:
+				if boton.pressed:
+					_stick_mouse_activo = true
+					_stick_origen = boton.position
+					_stick_dir = Vector2.ZERO
+				else:
+					_reset_stick_aim()
+		elif event is InputEventMouseMotion and _stick_mouse_activo:
+			var mov := event as InputEventMouseMotion
+			if (mov.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+				_actualizar_stick_dir(mov.position)
+			else:
+				_reset_stick_aim()
+
+
+func _actualizar_stick_dir(posicion: Vector2) -> void:
+	var offset := posicion - _stick_origen
+	if offset.length() < STICK_ZONA_MUERTA:
+		_stick_dir = Vector2.ZERO
+	else:
+		_stick_dir = offset.limit_length(STICK_RADIO) / STICK_RADIO
+
+
+func _reset_stick_aim() -> void:
+	_stick_indice = -1
+	_stick_mouse_activo = false
+	_stick_dir = Vector2.ZERO
 
 
 ## Saca o guarda el arma al pulsar el botón táctil ARMA.
@@ -206,15 +291,17 @@ func _on_reload_button_down() -> void:
 	get_tree().call_group("player", "request_reload")
 
 
-## Actualiza el texto del botón de arma y muestra/oculta disparo y recarga.
+## Actualiza el icono del botón de arma y muestra/oculta disparo y recarga.
 func _on_weapon_equipped_changed(equipped: bool) -> void:
 	if _weapon_button:
-		_weapon_button.text = "GUARDAR ARMA" if equipped else "SACAR ARMA"
+		_weapon_button.icon = ICONO_GUARDAR_ARMA if equipped else ICONO_SACAR_ARMA
+		_weapon_button.text = ""
 	if _shoot_button:
 		_shoot_button.visible = equipped
 	if _reload_button:
 		_reload_button.visible = equipped
 	if not equipped:
+		_reset_stick_aim()
 		get_tree().call_group("player", "set_touch_shoot", false)
 
 
@@ -222,9 +309,5 @@ func _on_weapon_equipped_changed(equipped: bool) -> void:
 func _on_ammo_changed(current_ammo: int, magazine_size: int, reloading: bool) -> void:
 	if _reload_button == null:
 		return
-	if reloading:
-		_reload_button.text = "RECARGANDO"
-		_reload_button.disabled = true
-	else:
-		_reload_button.text = "RECARGAR"
-		_reload_button.disabled = current_ammo >= magazine_size
+	_reload_button.disabled = reloading or current_ammo >= magazine_size
+	_reload_button.modulate.a = 0.45 if _reload_button.disabled else 1.0

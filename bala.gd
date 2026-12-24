@@ -26,7 +26,10 @@ extends Node3D
 @export var speed: float = 40.0
 
 ## Daño que quita al enemigo al impactar.
-@export var damage: int = 1
+@export var damage: int = 30
+
+## Indica si este disparo es un golpe crítico.
+var critical: bool = false
 
 ## Tiempo máximo (s) que la bala puede estar volando antes de desaparecer.
 @export var max_lifetime: float = 2.0
@@ -91,10 +94,14 @@ func _physics_process(delta: float) -> void:
 	if not impacto.is_empty():
 		var cuerpo: Object = impacto.get("collider")
 
-		# Enemigo: recibe el daño. Cualquier otra cosa (pared, suelo) detiene
-		# la bala. Al jugador no se le puede dar porque está excluido.
+		# Enemigo: recibe el daño (y estado crítico si aplica). Cualquier otra
+		# cosa (pared, suelo) detiene la bala. Al jugador no se le puede dar
+		# porque está excluido.
 		if cuerpo and cuerpo.has_method("take_damage"):
-			cuerpo.call("take_damage", damage)
+			if cuerpo.is_in_group("enemigo"):
+				cuerpo.call("take_damage", damage, critical, impacto.get("position"))
+			else:
+				cuerpo.call("take_damage", damage)
 
 		_liberar_rastro()
 		queue_free()

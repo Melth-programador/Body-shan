@@ -4,10 +4,11 @@
 # Este script se adjunta al nodo raíz Control de "menu_inicio.tscn".
 #
 # QUÉ HACE:
-# - Muestra el título del juego y tres botones:
+# - Muestra el título del juego y cuatro botones:
 #     INICIAR JUEGO -> carga la escena del escenario ("escenario.tscn").
 #     CINEMÁTICA    -> reproduce el video de introducción.
 #     CÓMIC         -> abre el cómic del juego.
+#     BACKROOMS     -> carga el mapa interior del hospital ("hospital.tscn").
 # - Cada botón necesita dos pulsaciones:
 #     1ª: el botón se mueve al centro de la pantalla y empieza a temblar.
 #     2ª: el botón se ejecuta y abre su escena.
@@ -34,6 +35,9 @@ extends Control
 ## Escena que se carga al pulsar CÓMIC.
 @export_file("*.tscn") var escena_comic: String = "res://comic.tscn"
 
+## Escena que se carga al pulsar BACKROOMS.
+@export_file("*.tscn") var escena_backrooms: String = "res://hospital.tscn"
+
 ## Duración en segundos de los fundidos de entrada y de salida.
 @export var duracion_fundido: float = 0.4
 
@@ -58,6 +62,7 @@ extends Control
 @onready var _boton_jugar: Button = $BotonJugar
 @onready var _boton_cinematica: Button = $BotonCinematica
 @onready var _boton_comic: Button = $BotonComic
+@onready var _boton_backrooms: Button = get_node_or_null("BotonBackrooms") as Button
 @onready var _pantalla_carga: Control = $PantallaCarga
 @onready var _barra_carga: TextureProgressBar = $PantallaCarga/BarraCarga
 @onready var _porcentaje_carga: Label = $PantallaCarga/PorcentajeCarga
@@ -114,6 +119,9 @@ func _ready() -> void:
 		_boton_cinematica: escena_cinematica,
 		_boton_comic: escena_comic,
 	}
+	if _boton_backrooms:
+		_botones.append(_boton_backrooms)
+		_escenas[_boton_backrooms] = escena_backrooms
 
 	# Cada botón avisa a _on_boton_presionado() cuando se pulsa. La primera
 	# pulsación lo centra y lo hace temblar; la segunda lo ejecuta.

@@ -28,6 +28,9 @@ extends Node3D
 ## Escena del menú de inicio a la que se vuelve con el botón MENÚ.
 @export_file("*.tscn") var escena_menu: String = "res://menu_inicio.tscn"
 
+## Escena siguiente que se carga tras llegar a la Meta (vacío = no cambia).
+@export_file("*.tscn") var escena_siguiente: String = ""
+
 
 # -----------------------------------------------------------------------------
 # NODOS DE LA ESCENA
@@ -149,7 +152,7 @@ func _actualizar_vida(actual: int, maxima: int) -> void:
 			tween_vida.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 			tween_vida.tween_property(_barra_vida, "value", float(actual), 0.22)
 
-	if actual <= 1:
+	if actual <= int(maxima * 0.25):
 		_vida.modulate = Color(1.0, 0.35, 0.3, 1.0)
 	else:
 		_vida.modulate = Color(1.0, 1.0, 1.0, 1.0)
@@ -252,6 +255,14 @@ func _on_meta_body_entered(cuerpo: Node3D) -> void:
 	var tween := create_tween()
 	tween.tween_property(_mensaje, "modulate:a", 1.0, 0.5)
 
+	if not escena_siguiente.is_empty():
+		tween.tween_interval(2.0)
+		tween.tween_callback(func() -> void:
+			if not _saliendo and is_inside_tree():
+				_saliendo = true
+				get_tree().change_scene_to_file(escena_siguiente)
+		)
+
 
 ## En PC, Escape / O / P abren o cierran el panel de configuración y liberan
 ## o recapturan el ratón automáticamente (incluso si un deslizador tiene foco).
@@ -277,11 +288,14 @@ func _input(evento: InputEvent) -> void:
 ## Carga los ajustes guardados, los aplica y conecta los controles del panel.
 func _inicializar_ajustes() -> void:
 	AjustesJuego.cargar()
+	Graficos.cargar()
 	_panel_ajustes.visible = false
 
 	if not (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()):
 		_boton_ajustes.text = "⚙ AJUSTES [Esc]"
 
+	_construir_seccion_graficos()
+	Graficos.aplicar(self)
 	_sincronizar_ui_ajustes()
 	_aplicar_sensibilidad_camara(AjustesJuego.obtener_sensibilidad())
 
@@ -307,6 +321,89 @@ func _sincronizar_ui_ajustes() -> void:
 
 	_slider_sensibilidad.set_value_no_signal(sensibilidad)
 	_actualizar_etiqueta_sensibilidad(sensibilidad)
+
+
+## Referencias creadas por código para el selector de gráficos y texturas.
+var _option_perfil: OptionButton = null
+var _seccion_personalizada: VBoxContainer = null
+var _check_mostrar_dano: CheckButton = null
+
+
+## Construye dinámicamente la sección de Gráficos / Texturas dentro del panel de ajustes.
+func _construir_seccion_graficos() -> void:
+	var contenido := get_node_or_null("Interfaz/PanelAjustes/Contenedor/Contenido") as VBoxContainer
+	if contenido == null:
+		return
+	var espaciador := contenido.get_node_or_null("Espaciador")
+	var idx_insercion := espaciador.get_index() if espaciador else contenido.get_child_count()
+
+	var seccion := VBoxContainer.new()
+	seccion.name = "SeccionGraficos"
+	seccion.add_theme_constant_override("separation", 6)
+
+	var etiqueta := Label.new()
+	etiqueta.text = "GRÁFICOS / TEXTURAS"
+	etiqueta.add_theme_color_override("font_color", Color(1.0, 0.92, 0.75, 1.0))
+	seccion.add_child(etiqueta)
+
+	_option_perfil = OptionButton.new()
+	_option_perfil.add_item("PC", Graficos.Perfil.PC)
+	_option_perfil.add_item("Móvil", Graficos.Perfil.MOVIL)
+	_option_perfil.add_item("Personalizada", Graficos.Perfil.PERSONALIZADA)
+	_option_perfil.select(Graficos.obtener_perfil())
+	_option_perfil.item_selected.connect(_on_perfil_graficos_cambiado)
+	seccion.add_child(_option_perfil)
+
+	_seccion_personalizada = VBoxContainer.new()
+	_seccion_personalizada.name = "SeccionPersonalizada"
+	_seccion_personalizada.visible = Graficos.obtener_perfil() == Graficos.Perfil.PERSONALIZADA
+	_seccion_personalizada.add_theme_constant_override("separation", 4)
+
+	_check_mostrar_dano = CheckButton.new()
+	_check_mostrar_dano.text = "Mostrar daño"
+	_check_mostrar_dano.button_pressed = Graficos.obtener_mostrar_dano_guardado()
+	_check_mostrar_dano.add_theme_color_override("font_color", Color(1.0, 0.94, 0.85, 1.0))
+	_check_mostrar_dano.toggled.connect(func(activo: bool) -> void:
+		Graficos.fijar_mostrar_dano(activo)
+	)
+	_seccion_personalizada.add_child(_check_mostrar_dano)
+
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, 160)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+
+	var lista_tex := VBoxContainer.new()
+	lista_tex.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	var mapa_tex := Graficos.escanear(self)
+	var rutas: Array = mapa_tex.keys()
+	rutas.sort()
+	for ruta_var in rutas:
+		var ruta := str(ruta_var)
+		var cb := CheckBox.new()
+		var nombre := ruta.get_file()
+		cb.text = nombre if not nombre.is_empty() else ruta
+		cb.button_pressed = Graficos.textura_activa_personalizada(ruta)
+		cb.add_theme_color_override("font_color", Color(0.95, 0.9, 0.82, 1.0))
+		cb.toggled.connect(func(activa: bool) -> void:
+			Graficos.fijar_textura(ruta, activa)
+			Graficos.aplicar(self)
+		)
+		lista_tex.add_child(cb)
+
+	scroll.add_child(lista_tex)
+	_seccion_personalizada.add_child(scroll)
+	seccion.add_child(_seccion_personalizada)
+
+	contenido.add_child(seccion)
+	contenido.move_child(seccion, idx_insercion)
+
+
+func _on_perfil_graficos_cambiado(index: int) -> void:
+	Graficos.fijar_perfil(index)
+	if _seccion_personalizada:
+		_seccion_personalizada.visible = index == Graficos.Perfil.PERSONALIZADA
+	Graficos.aplicar(self)
 
 
 ## Abre o cierra el panel de configuración al pulsar el botón AJUSTES.

@@ -103,7 +103,7 @@ layout_mode = 0
 offset_left = 22.0
 offset_top = 110.0
 offset_right = 280.0
-offset_bottom = 212.0
+offset_bottom = 200.0
 theme_override_colors/font_color = Color(1, 0.9607843, 0.8784314, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(0.92, 0.92, 0.92, 1)
@@ -119,9 +119,9 @@ text = "INICIAR JUEGO"
 [node name="BotonCinematica" type="Button" parent="."]
 layout_mode = 0
 offset_left = 22.0
-offset_top = 242.0
+offset_top = 220.0
 offset_right = 280.0
-offset_bottom = 344.0
+offset_bottom = 310.0
 theme_override_colors/font_color = Color(1, 0.9607843, 0.8784314, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(0.92, 0.92, 0.92, 1)
@@ -137,9 +137,9 @@ text = "CINEMÁTICA"
 [node name="BotonComic" type="Button" parent="."]
 layout_mode = 0
 offset_left = 22.0
-offset_top = 374.0
+offset_top = 330.0
 offset_right = 280.0
-offset_bottom = 476.0
+offset_bottom = 420.0
 theme_override_colors/font_color = Color(1, 0.9607843, 0.8784314, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(0.92, 0.92, 0.92, 1)
@@ -151,6 +151,24 @@ theme_override_styles/hover = SubResource("StyleBoxTexture_hover")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_pressed")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
 text = "CÓMIC"
+
+[node name="BotonBackrooms" type="Button" parent="."]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 440.0
+offset_right = 280.0
+offset_bottom = 530.0
+theme_override_colors/font_color = Color(1, 0.9607843, 0.8784314, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.92, 0.92, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.04, 0.85)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxTexture_normal")
+theme_override_styles/hover = SubResource("StyleBoxTexture_hover")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_pressed")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "BACKROOMS"
 
 [node name="Creditos" type="TextureRect" parent="."]
 layout_mode = 1

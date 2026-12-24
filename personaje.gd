@@ -151,7 +151,7 @@ enum WallState {
 @export var jump_buffer_time: float = 0.12
 
 ## Puntos de vida máximos del jugador.
-@export var max_health: int = 5
+@export var max_health: int = 200
 
 ## Duración (s) de la invulnerabilidad después de recibir un golpe.
 @export var invulnerability_time: float = 1.2
@@ -168,8 +168,13 @@ enum WallState {
 ## Tiempo (s) que tarda en recargar el cargador.
 @export var reload_time: float = 1.8
 
-## Daño que quita cada bala al impactar en un enemigo.
-@export var bullet_damage: int = 1
+## Daño base de cada bala al impactar en un enemigo.
+@export var bullet_damage: int = 30
+
+## Probabilidad y rango de daño crítico de las armas de fuego (<= 170).
+@export var critical_chance: float = 0.15
+@export var critical_min: int = 130
+@export var critical_max: int = 170
 
 ## Volumen base (dB) del sonido de disparo (se combina con el volumen de Ajustes).
 @export var shoot_volume_db: float = -6.0
@@ -294,6 +299,9 @@ var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
 
 ## Vida actual y tiempo restante de invulnerabilidad.
+## Tiempo restante (s) de ragdoll al recibir un golpe crítico.
+var _ragdoll_timer: float = 0.0
+
 var _health: int = 0
 var _invulnerability_timer: float = 0.0
 
@@ -614,9 +622,9 @@ func is_wall_sliding() -> bool:
 	return _wall_state == WallState.WALL_SLIDE
 
 
-## Aplica daño al jugador. La llaman los enemigos al tocarlo.
+## Aplica daño al jugador. La llaman los enemigos al atacar.
 ## "from_position" es el punto del enemigo y sirve para calcular el empuje.
-func take_damage(amount: int, from_position: Vector3 = Vector3.ZERO) -> void:
+func take_damage(amount: int, from_position: Vector3 = Vector3.ZERO, critical: bool = false) -> void:
 	# Durante la invulnerabilidad o con la vida ya a cero se ignora el golpe.
 	if amount <= 0 or _invulnerability_timer > 0.0 or _health <= 0:
 		return
@@ -628,9 +636,17 @@ func take_damage(amount: int, from_position: Vector3 = Vector3.ZERO) -> void:
 		_respawn()
 		return
 
-	_invulnerability_timer = invulnerability_time
+	_invulnerability_timer = maxf(invulnerability_time, 2.0) if critical else invulnerability_time
 	_reset_wall_state()
 	_apply_damage_knockback(from_position)
+
+	if critical:
+		_ragdoll_timer = 2.0
+		var raiz_visual: Node3D = _model if _model != null else (get_node_or_null("Node3D") as Node3D)
+		if raiz_visual == null and _animation_player != null:
+			raiz_visual = _animation_player.get_parent() as Node3D
+		if raiz_visual:
+			RagdollFalso.activar(self, raiz_visual, _animation_player, 2.0, true, 0.85)
 
 
 ## Cura al jugador sin superar la vida máxima.
@@ -761,8 +777,12 @@ func _intentar_disparar() -> void:
 	if raiz == null:
 		raiz = get_parent()
 	raiz.add_child(bala)
+	var es_critico := randf() < critical_chance
+	var dmg := randi_range(critical_min, mini(critical_max, 170)) if es_critico else randi_range(maxi(bullet_damage - 8, 1), bullet_damage + 4)
 	if "damage" in bala:
-		bala.set("damage", bullet_damage)
+		bala.set("damage", dmg)
+	if "critical" in bala:
+		bala.set("critical", es_critico)
 	if bala.has_method("configurar"):
 		bala.call("configurar", origen, direccion, self)
 	_emitir_particulas_disparo(raiz, origen, direccion)
@@ -910,6 +930,19 @@ func _physics_process(delta: float) -> void:
 	# Temporizadores del arma: cadencia de disparo y recarga en curso.
 	_fire_timer = maxf(_fire_timer - delta, 0.0)
 	_actualizar_recarga(delta)
+
+	# Mientras dura el ragdoll por golpe crítico no se puede mover ni disparar.
+	if _ragdoll_timer > 0.0:
+		_ragdoll_timer = maxf(_ragdoll_timer - delta, 0.0)
+		_jump_requested = false
+		_action_requested = false
+		_toggle_weapon_requested = false
+		if not is_on_floor():
+			velocity.y -= _gravity * delta
+		velocity.x = move_toward(velocity.x, 0.0, 14.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 14.0 * delta)
+		move_and_slide()
+		return
 
 	# Sacar o guardar el arma (tecla Q / 1 en PC o botón táctil ARMA).
 	var wants_toggle_weapon := (
